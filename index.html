@@ -33,7 +33,7 @@ header .btn{font:400 17px Anton,Impact,sans-serif;padding:8px 16px;white-space:n
 #giveaway{background:var(--hot)}
 #giveaway .in{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center}
 .days{text-align:center}.big{font-size:clamp(130px,20vw,250px);line-height:.95;-webkit-text-stroke:.07em #000;paint-order:stroke}
-.days strong{font-size:22px}
+.days strong{font-size:22px}#when{font-size:clamp(20px,2.4vw,26px);font-weight:700;margin:0 0 12px}
 .tix{display:flex;flex-wrap:wrap;gap:14px;margin:20px 0}
 .tix b{font:400 clamp(24px,3vw,34px)/1 Anton,Impact,sans-serif;background:#fff;color:#04123c;padding:20px 34px;-webkit-mask:radial-gradient(circle 10px at 0 50%,#0000 98%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 10px at 100% 50%,#0000 98%,#000) 100% 0/51% 100% no-repeat;mask:radial-gradient(circle 10px at 0 50%,#0000 98%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 10px at 100% 50%,#0000 98%,#000) 100% 0/51% 100% no-repeat}
 ol{margin:0;padding-left:22px}li{padding:3px 0}
@@ -81,8 +81,8 @@ footer{background:#000;padding-block:28px;color:#c4cbd8;font-size:15px;border-to
 <section id="need" hidden><div class="in"><div><h2 id="nwho"></h2><p id="nwhat"></p></div><a class="btn" href="#join">Sign up to play</a></div></section>
 
 <section id="giveaway"><div class="in"><div class="days"><div class="big" id="days">29</div><strong id="dlab">December 29, 2026</strong></div>
-<div><h2>250 subs giveaway, part 1</h2><div class="tix"><b>Emote</b><b>500 V-Bucks</b></div>
-<ol><li>Subscribe to the channel.</li><li>Join the subs-only chat on my live stream on December 29. The start time isn't set yet.</li><li>If the wheel lands on you, say something in chat within 1 minute to claim your prize.</li></ol></div></div></section>
+<div><h2>250 subs giveaway, part 1</h2><div class="tix"><b>Emote</b><b>500 V-Bucks</b></div><p id="when">December 29 at 2 PM MST</p>
+<ol><li>Subscribe to the channel.</li><li>Join the subs-only chat on my live stream. The stream runs 1 to 3 PM MST.</li><li>If the wheel lands on you, say something in chat within 1 minute to claim your prize.</li></ol></div></div></section>
 
 <section id="goals"><div class="in"><h2><span id="togo"></span></h2><p>Every goal unlocks a new giveaway. The channel had <b id="subs"></b> subscribers on December 21, 2026.</p><div id="bars"></div><div id="money"><h3>Get monetized: every prize again</h3><div id="mbars"></div></div></div></section>
 
@@ -131,6 +131,8 @@ function mix(s){let a=0xdeadbeef^804,b=0x41c6ce57^804;for(const c of s){const k=
 const n=new Date(),left=Math.round((new Date(GIVEAWAY[0],GIVEAWAY[1]-1,GIVEAWAY[2])-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);
 $('days').textContent=left>0?left:left===0?'NOW':'✓';
 $('dlab').textContent=left>1?'days until December 29':left===1?'day until December 29':left===0?'It\'s giveaway day!':'This giveaway is over';
+// giveaway is 2 PM MST = 21:00 UTC. Visitors in other time zones also see it in their own time
+const at=new Date(Date.UTC(2026,11,29,21));if(at.getTimezoneOffset()!==420)$('when').textContent+=` (${at.toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})} your time)`;
 const next=GOALS.find(g=>g[0]>SUBS);$('subs').textContent=SUBS;
 $('togo').textContent=next?`${next[0]-SUBS} more subs to unlock the ${next[1]}`:'Every goal is unlocked';
 $('bars').innerHTML=GOALS.map(([g,p])=>`<div class="goal ${SUBS>=g?'done':''}"><h3>${p}</h3><div class="bar"><i style="width:${Math.min(100,SUBS/g*100)}%"></i></div><span>${SUBS>=g?'Unlocked':SUBS+' / '+g.toLocaleString('en-US')}</span></div>`).join('');
