@@ -30,8 +30,8 @@ header .btn{font:400 17px Anton,Impact,sans-serif;padding:8px 16px;white-space:n
 @keyframes blink{0%,45%,47.5%,92%,94%,96%{opacity:0}45.01%,92.01%,94.01%{opacity:1}}
 #hero svg{position:absolute;left:-7%;top:0;width:114%}
 .px{position:absolute;width:34px;height:34px;background:conic-gradient(#ff00d4 25%,#000 0 50%,#ff00d4 0 75%,#000 0) 0 0/17px 17px}
-#giveaway{background:var(--hot)}
-#giveaway .in{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center}
+#news{background:var(--hot)}#news>.in>h2{font-size:clamp(52px,9vw,104px);margin-bottom:22px}#news h3.more{font-size:30px;margin:36px 0 14px}#nlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:16px}#nlist article{background:#fff;color:#04123c;border:3px solid #000;border-radius:12px;padding:18px 20px;overflow-wrap:anywhere;white-space:pre-line}#nlist h3{font-size:24px;margin-bottom:8px}#nlist small{display:block;font-size:15px;margin-top:10px}#nmore{margin-top:18px}#news [hidden],#boss [hidden]{display:none}
+#giveaway{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center}
 .days{text-align:center}.big{font-size:clamp(130px,20vw,250px);line-height:.95;-webkit-text-stroke:.07em #000;paint-order:stroke}
 .days strong{font-size:22px}#when{font-size:clamp(20px,2.4vw,26px);font-weight:700;margin:0 0 12px}
 .tix{display:flex;flex-wrap:wrap;gap:14px;margin:20px 0}
@@ -66,7 +66,8 @@ ol{margin:0;padding-left:22px}li{padding:3px 0}
 #vault button:disabled{cursor:default;color:#aeb6c4}#vault b{font:400 24px/1.1 Anton,Impact,sans-serif;overflow-wrap:anywhere}
 #vault .on{background:var(--c)}#vault .use{outline:4px solid #fff}
 [hidden]{display:none!important}
-body.only main>section:not(#boss),body:not(.only) #boss{display:none}#boss{background:#04123c;min-height:80vh}#boss .row{margin:18px 0}#boss h3{margin:34px 0 10px;font-size:26px}#boss .it{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:#fff;color:#04123c;border:3px solid #000;border-radius:12px;padding:12px 16px;margin-bottom:10px;overflow-wrap:anywhere}#boss .it>div{flex:1 1 220px}#boss .it small{display:block;font-size:15px}#chat #want{font-size:18px;padding:8px 18px;margin:12px 0 0}#boss .it .btn{font-size:18px;padding:8px 18px}#bsay,#rsay{font-weight:700;min-height:1.5em}
+body.only main>section:not(#boss),body:not(.only) #boss{display:none}#boss{background:#04123c;min-height:80vh}#boss .row{margin:18px 0}#boss h3{margin:34px 0 10px;font-size:26px}#boss .it{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:#fff;color:#04123c;border:3px solid #000;border-radius:12px;padding:12px 16px;margin-bottom:10px;overflow-wrap:anywhere}#boss .it>div{flex:1 1 220px}#boss .it small{display:block;font-size:15px}#chat #want{font-size:18px;padding:8px 18px;margin:12px 0 0}#boss .it .btn{font-size:18px;padding:8px 18px}#nf{max-width:620px}#nf label{display:block;font-weight:700}#nf input,#nf textarea{display:block;width:100%;margin:6px 0 14px;background:#fff;color:#000;border:3px solid #000;border-radius:8px;padding:11px 14px;font:500 18px/1.4 Barlow,sans-serif}#nf output{display:block;font-weight:700;margin-top:10px;min-height:1.5em}#boss .fold{margin:4px 0 0}
+#bsay,#rsay{font-weight:700;min-height:1.5em}
 #lb{width:min(420px,calc(100vw - 32px));background:#fff;color:#04123c;border:3px solid #000;border-radius:14px;padding:26px}#lb::backdrop{background:#04123cd9}#lb h2{font-size:36px;margin-bottom:10px}#lb [hidden]{display:none}#gbtn{min-height:44px;margin:18px 0 8px}#gerr,#lb output{font-weight:700;color:#be1432;display:block}#lb label{font-weight:700;display:block}#lb input{display:block;width:100%;margin:6px 0 10px;background:#fff;color:#000;border:3px solid #04123c;border-radius:8px;padding:11px 14px;font:500 18px/1.4 Barlow,sans-serif}#lb .btn{margin-top:14px}#lb .link{background:none;border:0;color:#04123c;font:700 16px Barlow,sans-serif;text-decoration:underline;padding:10px 0;cursor:pointer}#lb .fine{font-size:15px;margin-top:12px}#lb :focus-visible{outline-color:#0a7be0}
 footer{background:#000;padding-block:28px;color:#c4cbd8;font-size:15px;border-top:1px solid #2a2d36}footer .in{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between}
 #jump{position:fixed;inset:0;z-index:20;background:#000d;display:none;place-items:center;text-align:center;padding:16px}#jump.on{display:grid}#jump img{height:min(58vh,560px);margin:auto}
@@ -75,10 +76,10 @@ footer{background:#000;padding-block:28px;color:#c4cbd8;font-size:15px;border-to
 @media(max-width:1180px){header .nav{display:none}}#chat #ownlog{display:none}@media(max-width:560px){header .btn:not(.alt),body.isboss header .btn:not(#bossbtn){display:none}header .in{gap:12px}}@media(min-width:561px){header .me{margin-right:0}#toplog{margin-right:auto}}
 @media(max-width:860px){.vid{grid-template-columns:repeat(2,minmax(0,1fr))}#vault{grid-template-columns:repeat(2,minmax(0,1fr))}#join .two,#chat .two{grid-template-columns:1fr}.vid .wide{grid-template-columns:1fr;gap:12px}}
 @media(max-width:1000px){header .nav{display:none}}
-@media(max-width:640px){header .in{gap:14px}header .me{font-size:17px;text-shadow:none}header .me img{display:none}header .btn{font-size:14px;padding:10px 9px}#top .in{grid-template-columns:1fr;gap:0;padding-top:30px}#top h1{font-size:11.2vw}#hero .m{margin-bottom:-26px}#hero .m img{height:340px}#giveaway .in{grid-template-columns:1fr}.days{text-align:left}.goal{grid-template-columns:1fr auto;gap:6px 12px}.goal .bar{grid-column:1/-1;grid-row:2;height:26px}}
+@media(max-width:640px){header .in{gap:14px}header .me{font-size:17px;text-shadow:none}header .me img{display:none}header .btn{font-size:14px;padding:10px 9px}#top .in{grid-template-columns:1fr;gap:0;padding-top:30px}#top h1{font-size:11.2vw}#hero .m{margin-bottom:-26px}#hero .m img{height:340px}#giveaway{grid-template-columns:1fr}.days{text-align:left}.goal{grid-template-columns:1fr auto;gap:6px 12px}.goal .bar{grid-column:1/-1;grid-row:2;height:26px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hit,#lids{animation:none}}
 </style></head><body>
-<header><div class="in"><a class="me" href="#top"><img src="img/804.webp" width="36" height="48" alt="">CorruptedEntity804</a><button type="button" id="toplog">Log in</button><a class="btn alt" id="bossbtn" href="#owner" hidden>My tab</a><a class="nav" href="#giveaway">Giveaway</a><a class="nav" href="#chat">Chat</a><a class="nav" href="#goals">Goals</a><a class="nav" href="#join">Join in</a><a class="nav" href="#videos">Videos</a><a class="nav" href="#codes">Secret codes</a><a class="btn alt" href="https://www.youtube.com/@CorruptedEntity804">Go to channel</a><a class="btn" href="https://www.youtube.com/@CorruptedEntity804?sub_confirmation=1">Subscribe</a></div></header>
+<header><div class="in"><a class="me" href="#top"><img src="img/804.webp" width="36" height="48" alt="">CorruptedEntity804</a><button type="button" id="toplog">Log in</button><a class="btn alt" id="bossbtn" href="#owner" hidden>My tab</a><a class="nav" href="#news">News</a><a class="nav" href="#chat">Chat</a><a class="nav" href="#goals">Goals</a><a class="nav" href="#join">Join in</a><a class="nav" href="#videos">Videos</a><a class="nav" href="#codes">Secret codes</a><a class="btn alt" href="https://www.youtube.com/@CorruptedEntity804">Go to channel</a><a class="btn" href="https://www.youtube.com/@CorruptedEntity804?sub_confirmation=1">Subscribe</a></div></header>
 <main id="page">
 <section id="top"><div class="in"><div><h1>CORRUPTED<br>ENTITY804</h1><p>Fortnite Shorts, live streams with my subs, and giveaways.</p>
 <div class="row"><a class="btn" href="https://www.youtube.com/@CorruptedEntity804?sub_confirmation=1">Subscribe on YouTube</a><a class="btn alt" href="#join">Play with me</a><a class="btn alt" href="#codes">Enter a secret code</a></div></div>
@@ -87,9 +88,9 @@ footer{background:#000;padding-block:28px;color:#c4cbd8;font-size:15px;border-to
 
 <section id="need" hidden><div class="in"><div><h2 id="nwho"></h2><p id="nwhat"></p></div><a class="btn" href="#join">Sign up to play</a></div></section>
 
-<section id="giveaway"><div class="in"><div class="days"><div class="big" id="days">29</div><strong id="dlab">December 29, 2026</strong></div>
+<section id="news"><div class="in"><h2>News</h2><div id="giveaway"><div class="days"><div class="big" id="days">29</div><strong id="dlab">December 29, 2026</strong></div>
 <div><h2>250 subs giveaway, part 1</h2><div class="tix"><b>Emote</b><b>500 V-Bucks</b></div><p id="when">December 29 at 2 PM MST</p>
-<ol><li>Subscribe to the channel.</li><li>Join the subs-only chat on my live stream. The stream runs 1 to 3 PM MST.</li><li>If the wheel lands on you, say something in chat within 1 minute to claim your prize.</li></ol></div></div></section>
+<ol><li>Subscribe to the channel.</li><li>Join the subs-only chat on my live stream. The stream runs 1 to 3 PM MST.</li><li>If the wheel lands on you, say something in chat within 1 minute to claim your prize.</li></ol></div></div><div id="nwrap" hidden><h3 class="more">More news</h3><div id="nlist"></div><button type="button" class="btn alt" id="nmore" hidden></button></div></div></section>
 
 <section id="chat"><div class="in"><h2>Chat</h2><p>New messages usually show up in a few seconds. Be nice.</p>
 <div class="two"><div><div id="pin" hidden></div><div id="log" role="log" aria-label="Chat messages" tabindex="0"><p>Loading the chat...</p></div></div>
@@ -105,7 +106,7 @@ footer{background:#000;padding-block:28px;color:#c4cbd8;font-size:15px;border-to
 <section id="videos"><div class="in"><h2>Watch these first</h2><div class="vid" id="vids"></div>
 <div class="row" style="margin-top:30px"><a class="btn alt" href="https://www.youtube.com/@CorruptedEntity804/shorts">All Shorts</a><a class="btn alt" href="https://www.youtube.com/@CorruptedEntity804/streams">Past streams</a></div></div></section>
 
-<section id="boss"><div class="in"><h2>My tab</h2><p>This only loads with your password. Nobody else can see it.</p><div class="row"><button type="button" class="btn alt" id="bref">Refresh</button><a class="btn" href="#top">Back to the site</a></div><p id="bsay" role="status"></p><div id="blist"></div><h3>Reset codes</h3><p>Start the secret code hunt over.</p><div class="row"><button type="button" class="btn alt" id="rme">Reset just me</button><button type="button" class="btn" id="rall">Reset everyone</button></div><p id="rsay" role="status"></p></div></section>
+<section id="boss"><div class="in"><h2>My tab</h2><p>This only loads with your password. Nobody else can see it.</p><div class="row"><button type="button" class="btn alt" id="bref">Refresh</button><a class="btn" href="#top">Back to the site</a></div><p id="bsay" role="status"></p><div id="blist"></div><h3>Post news</h3><form id="nf" onsubmit="return false"><label>Title<input name="title" maxlength="60" autocomplete="off"></label><label>What's going on?<textarea name="text" rows="3" maxlength="300"></textarea></label><button class="btn">Post it</button><output></output></form><div id="clist"></div><h3>Reset codes</h3><p>Start the secret code hunt over.</p><div class="row"><button type="button" class="btn alt" id="rme">Reset just me</button><button type="button" class="btn" id="rall">Reset everyone</button></div><p id="rsay" role="status"></p></div></section>
 
 <section id="codes"><div class="in"><h2>Found a secret code?</h2><p>Green letters and words are hidden in my videos. Each code you type in unlocks new colors for this site. Find all 10 to let 804 out.</p>
 <form id="f"><input id="guess" aria-label="Secret code" placeholder="Type a code" maxlength="16" autocomplete="off" spellcheck="false"><button class="btn" id="go">Unlock</button></form>
@@ -202,6 +203,10 @@ const isMe=n=>n.toLowerCase().replace(/[^a-z0-9]/g,'')==='corruptedentity804';
 const CHATKEY='ce804-chat';let saved={};try{saved=JSON.parse(localStorage.getItem(CHATKEY))||{}}catch(e){}
 const remember=v=>{saved=v;try{localStorage.setItem(CHATKEY,JSON.stringify(v))}catch(e){}};
 const API='https://script.google.com/macros/s/AKfycbxbVpng6ncYweAh9c2pBy5f5mqiWlJYX0bvWWeIYdqNtrsz-bOFRQmzQtNtRrZwGLPM/exec';
+// ---- news ---- newest 3 first, the rest behind a button
+let nopen=false,nposts=[];
+function showNews(v){nposts=v;$('nwrap').hidden=!v.length;$('nlist').replaceChildren(...v.slice(0,nopen?99:3).map(r=>{const a=document.createElement('article'),h=document.createElement('h3'),s=document.createElement('small');h.textContent=r.title;s.textContent=new Date(r.t).toLocaleDateString('en-US',{month:'long',day:'numeric'});a.append(h,r.text,s);return a}));$('nmore').hidden=v.length<4;$('nmore').textContent=nopen?'Show less':'Show '+(v.length-3)+' more'}
+$('nmore').onclick=()=>{nopen=!nopen;showNews(nposts);if(!nopen)$('nwrap').scrollIntoView({block:'nearest'})};
 const ask804=async o=>(await fetch(API,{method:'POST',body:JSON.stringify(o)})).json();
 if(!saved.p&&!saved.code)saved={};
 // everyone starts as Guest + 4 numbers. Custom names only work once they're approved
@@ -239,7 +244,8 @@ $('l2').onsubmit=async e=>{e.preventDefault();const f=$('l2'),n=f.elements.nick.
 // ---- my tab ---- nothing private is in this file: it comes from the private script, which checks the password first
 const line=(top,small,...bs)=>{const d=document.createElement('div'),t=document.createElement('div'),b=document.createElement('b'),s=document.createElement('small');d.className='it';b.textContent=top;s.textContent=small;t.append(b,s);d.append(t,...bs);return d};
 const tap=(txt,cls,fn)=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=txt;b.onclick=fn;return b};
-function bossShow(v){const box=$('blist'),part=(h,list,none)=>{const t=document.createElement('h3'),p=document.createElement('p');t.textContent=h;p.textContent=none;return[t,...(list.length?list:[p])]};
+const tapTwice=(txt,fn)=>{let till=0;const b=tap(txt,'btn alt',()=>{if(Date.now()<till){fn();return}till=Date.now()+5e3;b.textContent='Tap again';setTimeout(()=>b.textContent=txt,5e3)});return b};
+function bossShow(v){const box=$('blist'),part=(h,list,none)=>{const t=document.createElement('h3'),p=document.createElement('p');t.textContent=h;p.textContent=none;if(list.length<=3)return[t,...(list.length?list:[p])];const m=tap('','btn alt fold',()=>fold(!open)),fold=v=>{open=v;list.forEach((x,i)=>x.hidden=!open&&i>2);m.textContent=open?'Show less':'Show '+(list.length-3)+' more'};let open=false;fold(false);return[t,...list,m]};if(v.news)showNews(v.news);
  const act=(r,ok,said)=>()=>bossLoad({a:'set',code:r.code,nick:r.nick,ok},r.nick+' was '+said+'.');
  const idea=r=>r.parts.some(x=>x[0]==='Type'&&x[1]==='Video idea'),none=v.signups?'None right now.':'This list didn\'t load.';
  const ups=want=>(v.signups||[]).filter(r=>idea(r)===want).map(r=>{const p=r.parts.filter(x=>x[0]!=='Type'),main=want?p.find(x=>x[0]==='Video idea'):null,rest=p.filter(x=>x!==main).map(x=>x[0]+': '+x[1]).join(', ');
@@ -248,16 +254,20 @@ function bossShow(v){const box=$('blist'),part=(h,list,none)=>{const t=document.
  box.replaceChildren(...part('Nickname requests',v.waiting.map(r=>line(r.nick,'Asked '+short(r.t),tap('Approve','btn',act(r,true,'approved')),tap('Deny','btn alt',act(r,false,'denied')))),'Nobody is waiting right now.'),
   ...part('Approved nicknames',v.approved.map(r=>line(r.nick,'',tap('Take back','btn alt',act(r,false,'taken back')))),'None yet.'),
   ...part('Player sign-ups',ups(false),none),...part('Video ideas',ups(true),none),
-  ...part('Secret codes',v.codes.map(c=>line(c,(CODES.find(x=>x[0]===mix(c))||[])[1]||'Not on the site')),''))}
+  ...part('News on the site',(v.news||[]).map(r=>line(r.title,[r.text,short(r.t)].filter(Boolean).join(' - '),tapTwice('Delete',()=>bossLoad({a:'unnews',t:r.t},'Deleted.')))),'No news yet.'));
+ $('clist').replaceChildren(...part('Secret codes',v.codes.map(c=>line(c,(CODES.find(x=>x[0]===mix(c))||[])[1]||'Not on the site')),''))}
 async function bossLoad(q,said){if(!saved.p)return;const o=$('bsay'),bs=$('blist').querySelectorAll('button');o.textContent='Loading...';bs.forEach(b=>b.disabled=true);
- try{const v=await ask804({a:'list',...q,p:saved.p});if(!saved.p)return;if(v.err){o.textContent={password:'Wrong password. Log out and log in again.',wait:'Too many wrong passwords. Try again in 10 minutes.',gone:'That one changed already. Press Refresh.'}[v.err]||'Google is busy. Try again.';bs.forEach(b=>b.disabled=false);return}
-  bossShow(v);o.textContent=said||''}catch(e){o.textContent='That didn\'t load. Check your internet and press Refresh.';bs.forEach(b=>b.disabled=false)}}
+ try{const v=await ask804({a:'list',...q,p:saved.p});if(!saved.p)return;if(v.err){o.textContent={password:'Wrong password. Log out and log in again.',wait:'Too many wrong passwords. Try again in 10 minutes.',gone:'That one changed already. Press Refresh.',full:'You have too many news posts. Delete an old one first.'}[v.err]||'Google is busy. Try again.';bs.forEach(b=>b.disabled=false);return}
+  bossShow(v);o.textContent=said||'';return true}catch(e){o.textContent='That didn\'t load. Check your internet and press Refresh.';bs.forEach(b=>b.disabled=false)}}
 const bossView=()=>{const on=location.hash==='#owner'&&!!saved.p,was=document.body.classList.contains('only');document.body.classList.toggle('only',on);if(on){scrollTo(0,0);bossLoad()}else if(was){const t=location.hash.length>1&&$(location.hash.slice(1));if(t)t.scrollIntoView()}};
+$('nf').onsubmit=async e=>{e.preventDefault();const f=$('nf'),o=f.querySelector('output'),b=f.querySelector('button'),title=f.elements.title.value.trim(),text=f.elements.text.value.trim();if(!title){o.textContent='Type a title first.';return}
+ if(swears(title+' '+text)){o.textContent='That has a blocked word. Change it and try again.';return}
+ b.disabled=true;o.textContent='Posting...';if(await bossLoad({a:'news',title,text},'Posted.')){f.reset();o.textContent='Posted! Everyone can see it in News.'}else o.textContent=$('bsay').textContent;b.disabled=false};
 addEventListener('hashchange',bossView);$('bref').onclick=()=>bossLoad();
 $('bossbtn').onclick=()=>{if(location.hash==='#owner')bossView()};
 $('login').onclick=()=>{const p=$('cf').elements.p.value.trim(),from=newest;command('/login',()=>loginAt>from,'You\'re logged in on this device.',()=>{remember({p});$('cf').elements.p.value=p;$('cf').elements.n.value='CorruptedEntity804';ownerTools();bossLoad()})};
 $('cf').elements.p.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('login').click()}};
-$('logout').onclick=()=>{const f=$('cf');remember({});f.elements.p.value='';f.elements.n.value='';wait=null;$('blist').replaceChildren();$('bossbtn').textContent='My tab';if(gready)google.accounts.id.disableAutoSelect();ownerTools();bossView();f.querySelector('output').textContent='You\'re logged out.'};
+$('logout').onclick=()=>{const f=$('cf');remember({});f.elements.p.value='';f.elements.n.value='';wait=null;$('blist').replaceChildren();$('clist').replaceChildren();$('bossbtn').textContent='My tab';if(gready)google.accounts.id.disableAutoSelect();ownerTools();bossView();f.querySelector('output').textContent='You\'re logged out.'};
 const post=(n,m)=>fetch(CHAT_FORM,{method:'POST',mode:'no-cors',body:new URLSearchParams({'entry.1469123450':n,'entry.44077239':m})});
 // owner buttons send a command; the private sheet only obeys it with the right password
 async function command(m,done,yes,then){const f=$('cf'),o=f.querySelector('output'),p=f.elements.p.value.trim();if(!p){o.textContent='Type the owner password first.';return}
@@ -300,13 +310,13 @@ const shut=()=>$('jump').classList.remove('on');$('shut').onclick=shut;addEventL
 function wipe(t){let n=0;for(const h of Object.keys(st.found))if((st.at[h]||0)<t){delete st.found[h];delete st.at[h];n++}
  if(!n)return 0;if(st.use>=0&&!st.found[CODES[st.use][0]])st.use=-1;save();shut();return n}
 wipe(RESET_BEFORE);paint();
-// reset buttons in my tab. Everyone's browser asks when the last reset was, but only if it has codes saved
+// reset buttons in my tab. Every page load asks for the news and when the last reset was
 $('rme').onclick=()=>{const n=wipe(Infinity);paint();$('say').textContent='';$('rsay').textContent=n?'Your codes are reset on this device.':'You have no codes to reset.'};
 let sureAll=0;$('rall').onclick=async()=>{const b=$('rall'),o=$('rsay');if(Date.now()>sureAll){sureAll=Date.now()+6e3;b.textContent='Tap again to reset everyone';o.textContent='This erases every code everyone has found. You can\'t undo it.';setTimeout(()=>{if(Date.now()>=sureAll)b.textContent='Reset everyone'},6100);return}
  sureAll=0;b.textContent='Reset everyone';b.disabled=true;o.textContent='Resetting...';
  try{const v=await ask804({a:'reset',p:saved.p});if(v.reset){wipe(v.reset);paint();$('say').textContent='';o.textContent='Everyone is reset. It happens the next time they open the site.'}else o.textContent=v.err==='password'?'Wrong password. Log out and log in again.':'That didn\'t work, so nobody was reset. Try again.'}
  catch(e){o.textContent='That may not have worked. Check your internet and try again.'}b.disabled=false};
-(async()=>{if(!Object.keys(st.found).length)return;try{const v=await(await fetch(API)).json();if(v.reset&&wipe(v.reset)){paint();$('say').textContent='The codes got reset. Find them again!'}}catch(e){}})();
+(async()=>{try{const v=await(await fetch(API)).json();if(v.news)showNews(v.news);if(v.reset&&wipe(v.reset)){paint();$('say').textContent='The codes got reset. Find them again!'}}catch(e){}})();
 }
 </script>
 </body></html>
