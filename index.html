@@ -42,6 +42,11 @@ ol{margin:0;padding-left:22px}li{padding:3px 0}
 .bar{height:34px;background:#dbe9f8;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--main)}
 .done .bar i{background:var(--hot)}.goal span{font-weight:700;text-align:right}
 #money{background:#04123c;color:#fff;border-radius:12px;padding:22px;margin-top:22px}#money>h3{font-size:clamp(24px,3vw,32px);margin-bottom:8px}#money .bar{background:#24376e}
+#need{background:#fff;color:#04123c;padding-block:26px}#need .in{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between}#need p{font-size:20px;font-weight:700;margin-top:6px}
+#join .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin:24px 0 16px}#join h2+p{margin-top:10px}
+.ask{background:var(--main);border:3px solid #000;border-radius:12px;padding:22px;display:flex;flex-direction:column;gap:14px}.ask h3{font-size:28px}
+.ask label{font-weight:700}.ask input,.ask textarea{display:block;width:100%;margin-top:6px;background:#fff;color:#000;border:0;border-radius:8px;padding:11px 14px;font:500 18px/1.4 Barlow,sans-serif;resize:vertical}
+.ask .btn{align-self:flex-start;margin-top:auto}.ask .btn:disabled{opacity:.6;cursor:default}.ask output{font-weight:700;min-height:1.5em}
 #videos{background:var(--main)}
 .vid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:24px}
 .vid a{text-decoration:none}.vid img{width:100%;border:4px solid #000;border-radius:12px;aspect-ratio:4/5;object-fit:cover}
@@ -61,23 +66,30 @@ footer{background:#000;padding-block:28px;color:#c4cbd8;font-size:15px;border-to
 #jump{position:fixed;inset:0;z-index:20;background:#000d;display:none;place-items:center;text-align:center;padding:16px}#jump.on{display:grid}#jump img{height:min(58vh,560px);margin:auto}
 .hit{animation:hit .5s steps(6)}
 @keyframes hit{0%{transform:translate(12px,-6px) skewX(5deg);filter:invert(1)}20%{transform:translate(-16px,4px)}40%{transform:translate(9px,0) skewX(-6deg);filter:hue-rotate(90deg)}70%{transform:translate(-5px,2px)}100%{transform:none}}
-@media(max-width:860px){header .nav{display:none}.vid{grid-template-columns:repeat(2,minmax(0,1fr))}#vault{grid-template-columns:repeat(2,minmax(0,1fr))}.vid .wide{grid-template-columns:1fr;gap:12px}}
+@media(max-width:860px){header .nav{display:none}.vid{grid-template-columns:repeat(2,minmax(0,1fr))}#vault{grid-template-columns:repeat(2,minmax(0,1fr))}#join .two{grid-template-columns:1fr}.vid .wide{grid-template-columns:1fr;gap:12px}}
 @media(max-width:1000px){header .nav{display:none}}
 @media(max-width:640px){header .in{gap:14px}header .me{font-size:17px;text-shadow:none}header .me img{display:none}header .btn{font-size:14px;padding:10px 9px}#top .in{grid-template-columns:1fr;gap:0;padding-top:30px}#top h1{font-size:11.2vw}#hero .m{margin-bottom:-26px}#hero .m img{height:340px}#giveaway .in{grid-template-columns:1fr}.days{text-align:left}.goal{grid-template-columns:1fr auto;gap:6px 12px}.goal .bar{grid-column:1/-1;grid-row:2;height:26px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hit,#lids{animation:none}}
 </style></head><body>
-<header><div class="in"><a class="me" href="#top"><img src="img/804.webp" width="36" height="48" alt="">CorruptedEntity804</a><a class="nav" href="#giveaway">Giveaway</a><a class="nav" href="#goals">Goals</a><a class="nav" href="#videos">Videos</a><a class="nav" href="#codes">Secret codes</a><a class="btn alt" href="https://www.youtube.com/@CorruptedEntity804">Go to channel</a><a class="btn" href="https://www.youtube.com/@CorruptedEntity804?sub_confirmation=1">Subscribe</a></div></header>
+<header><div class="in"><a class="me" href="#top"><img src="img/804.webp" width="36" height="48" alt="">CorruptedEntity804</a><a class="nav" href="#giveaway">Giveaway</a><a class="nav" href="#goals">Goals</a><a class="nav" href="#join">Join in</a><a class="nav" href="#videos">Videos</a><a class="nav" href="#codes">Secret codes</a><a class="btn alt" href="https://www.youtube.com/@CorruptedEntity804">Go to channel</a><a class="btn" href="https://www.youtube.com/@CorruptedEntity804?sub_confirmation=1">Subscribe</a></div></header>
 <main id="page">
 <section id="top"><div class="in"><div><h1>CORRUPTED<br>ENTITY804</h1><p>Fortnite Shorts, live streams with my subs, and giveaways.</p>
 <div class="row"><a class="btn" href="https://www.youtube.com/@CorruptedEntity804?sub_confirmation=1">Subscribe on YouTube</a><a class="btn alt" href="#codes">Enter a secret code</a></div></div>
 <div id="hero"><svg viewBox="0 0 300 220" aria-hidden="true"><g fill="var(--hot)"><path d="M10 20 120 78 104 102 44 92z"/><path d="M290 20 180 78 196 102 256 92z"/></g><path fill="#fff" d="M20 130 46 146 62 136 82 154 104 142 126 160 150 146 174 160 196 142 218 154 238 136 254 146 280 130 262 176 240 166 224 190 200 176 178 200 150 182 122 200 100 176 76 190 60 166 38 176z"/></svg>
 <div class="m"><img src="img/804.webp" width="825" height="1100" alt="804, the channel mascot: a dark hooded figure with glowing green eyes and metal claws"><i id="lids"></i></div><i class="px" style="left:2%;top:22%"></i><i class="px" style="right:4%;bottom:16%"></i></div></div></section>
 
+<section id="need" hidden><div class="in"><div><h2 id="nwho"></h2><p id="nwhat"></p></div><a class="btn" href="#join">Sign up to play</a></div></section>
+
 <section id="giveaway"><div class="in"><div class="days"><div class="big" id="days">29</div><strong id="dlab">December 29, 2026</strong></div>
 <div><h2>250 subs giveaway, part 1</h2><div class="tix"><b>Emote</b><b>500 V-Bucks</b></div>
 <ol><li>Subscribe to the channel.</li><li>Join the subs-only chat on my live stream on December 29. The start time isn't set yet.</li><li>If the wheel lands on you, say something in chat within 1 minute to claim your prize.</li></ol></div></div></section>
 
 <section id="goals"><div class="in"><h2><span id="togo"></span></h2><p>Every goal unlocks a new giveaway. The channel had <b id="subs"></b> subscribers on December 21, 2026.</p><div id="bars"></div><div id="money"><h3>Get monetized: every prize again</h3><div id="mbars"></div></div></div></section>
+
+<section id="join"><div class="in"><h2>Get in my videos</h2><p id="nstate">I'm not looking for players right now. Sign up and I'll have your name for next time.</p>
+<div class="two"><form class="ask" data-kind="Player"><h3>Play with me</h3><label>Fortnite username<input name="fn" maxlength="40" required autocomplete="off" spellcheck="false"></label><label>YouTube username<input name="yt" maxlength="40" required autocomplete="off" spellcheck="false"></label><button class="btn alt">Sign up</button><output></output></form>
+<form class="ask" data-kind="Video idea"><h3>Suggest a video</h3><label>Your idea<textarea name="idea" rows="3" maxlength="300" required></textarea></label><label>YouTube username (if you want a shoutout)<input name="yt" maxlength="40" autocomplete="off" spellcheck="false"></label><button class="btn alt">Send idea</button><output></output></form></div>
+<p>Only I can see what you send. Usernames only: don't put your real name, age, email or phone number. Signing up doesn't mean you'll get picked.</p></div></section>
 
 <section id="videos"><div class="in"><h2>Watch these first</h2><div class="vid" id="vids"></div>
 <div class="row" style="margin-top:30px"><a class="btn alt" href="https://www.youtube.com/@CorruptedEntity804/shorts">All Shorts</a><a class="btn alt" href="https://www.youtube.com/@CorruptedEntity804/streams">Past streams</a></div></div></section>
@@ -96,6 +108,8 @@ const GOALS=[[250,'Emote + 500 V-Bucks'],[300,'Battle Pass'],[500,'Skin'],[750,'
 const VIDS=[
  ['Wed5y7tSTBo','long','I Lost 4 Fortnite Games in a Row. These 5 Rules Fixed It','The full 12 minute video: 10 games, why I lost, and the 5 rules that turned it around.'],
  ['R2oBhDd4WzY','hard','11 HP vs INFINITE: My Hardest Kills'],['2TXkED2bm64','fin','I Mastered the FIN Sprite'],['Djf0TCF982I','lost10','I Lost 10 in a Row… I Didn\'t Quit'],['Or1SIookPv0','k42','42 Kills of Pure Corruption']];
+// looking for players? NEED=['Need 3 players','Saturday at 5 PM: hide and seek video']   not looking: NEED=null
+const NEED=null;
 // secret codes are stored scrambled: [scrambled code, where to look, main, deep, hot, glow]
 const CODES=[
  [1859120105862858,'My Hardest Kills','#c2410c','#2a0a02','#0b5fd0','#ff8a3d'],
@@ -123,6 +137,16 @@ $('bars').innerHTML=GOALS.map(([g,p])=>`<div class="goal ${SUBS>=g?'done':''}"><
 $('mbars').innerHTML=[['Subscribers',SUBS,1000],['Watch hours',HOURS,4000]].map(([l,h,n])=>`<div class="goal ${h>=n?'done':''}"><h3>${l}</h3><div class="bar"><i style="width:${Math.min(100,h/n*100)}%"></i></div><span>${h>=n?'Done':h.toLocaleString('en-US')+' / '+n.toLocaleString('en-US')}</span></div>`).join('');
 $('vids').innerHTML=VIDS.map(([id,im,t,d])=>{const u=d?'https://www.youtube.com/watch?v='+id:'https://www.youtube.com/shorts/'+id,pic=`<img src="img/${im}.jpg" alt="" loading="lazy">`;
  return d?`<div class="wide"><a href="${u}" aria-label="${t}">${pic}</a><div><h3>${t}</h3><p>${d}</p><a class="btn" href="${u}">Watch the video</a></div></div>`:`<a href="${u}">${pic}<h3>${t}</h3></a>`}).join('');
+if(NEED){$('need').hidden=false;$('nwho').textContent=NEED[0];$('nwhat').textContent=NEED[1];$('nstate').textContent=NEED[0]+'. '+NEED[1]+'. Sign up here to play.'}
+// sign-ups and ideas go to the private Google Form
+const BOX={kind:1091535040,fn:1188946209,yt:1046296387,idea:1275445300};
+document.querySelectorAll('.ask').forEach(f=>f.onsubmit=async e=>{e.preventDefault();const o=f.querySelector('output'),b=f.querySelector('button'),d=new URLSearchParams({['entry.'+BOX.kind]:f.dataset.kind});let all='',bad=false;
+ for(const [k,v] of new FormData(f)){const t=v.trim();if(!t&&f.elements[k].required)bad=true;d.set('entry.'+BOX[k],t);all+=t+' | '}
+ if(bad){o.textContent='Fill in the empty box first.';return}
+ if(/[^\s@]+@[^\s@]+\.[a-z]{2,}|(\d[\s().-]*){10,}/i.test(all)){o.textContent='Take out the email or phone number first. Usernames only!';return}
+ b.disabled=true;o.textContent='Sending...';
+ try{await fetch('https://docs.google.com/forms/d/e/1FAIpQLSdmggEe6J5YqvIWk9qM1rLvc5cFpetj2pnuRP_ZpXWrGxQHWA/formResponse',{method:'POST',mode:'no-cors',body:d});f.reset();o.textContent=f.dataset.kind==='Player'?'Sent! You\'re on my list.':'Sent! Thanks for the idea.';setTimeout(()=>b.disabled=false,15000)}
+ catch(x){o.textContent='That didn\'t send. Check your internet and try again.';b.disabled=false}});
 let st={found:{},use:-1,at:{}};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.found)st={at:{},...s}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
