@@ -111,6 +111,7 @@ body{display:flex;flex-direction:column;min-height:100vh}main{flex:1 0 auto;disp
 #shop:not([hidden])+#shopwait{display:none!important}#shopwait{background:var(--deep)}#bossbtn[aria-current]{background:#bfe3ff}
 #count{background:#be1432;color:#fff;padding-block:0;flex-grow:0!important}#count .in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 32px;padding-block:20px;text-decoration:none}#count strong{display:block;font:400 clamp(24px,3.4vw,36px)/1.1 Anton,Impact,sans-serif}#count small{font-size:16px;font-weight:700;text-decoration:underline;text-underline-offset:3px}#count a:hover small{text-decoration-thickness:3px}#count a:focus-visible{outline:3px solid #fff;outline-offset:-3px}
 #cd{display:flex;gap:8px}#cd[hidden]{display:none}#cd span{background:#04123c;border:3px solid #000;border-radius:10px;width:74px;padding:7px 0 6px;text-align:center;font-size:14px;font-weight:700;line-height:1.2}#cd b{display:block;font:400 32px/1.1 Anton,Impact,sans-serif;font-variant-numeric:tabular-nums}
+#trailer .soon{position:relative;height:clamp(260px,38vw,420px);border:3px solid #fff;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 40%,#0a6ad8,#04123c 65%);display:grid;place-items:end center}#trailer .soon img{position:absolute;top:6%;left:50%;height:150%;max-width:none;transform:translateX(-50%)}#trailer .soon p{position:relative;width:100%;max-width:none;padding:56px 16px 22px;text-align:center;background:linear-gradient(#04123c00,#04123c 55%);font:400 clamp(28px,5vw,52px)/1.1 Anton,Impact,sans-serif}
 </style></head><body><script>document.documentElement.classList.add('tabs')</script>
 <header><div class="in"><a class="me" href="#top"><img src="img/804.webp" width="36" height="48" alt="">CorruptedEntity804</a><button type="button" id="toplog">Log in</button><a class="btn alt" id="bossbtn" href="#owner" hidden>My tab</a><nav id="nav" aria-label="Parts of the site"><a href="#top">Home</a><a href="#news">News</a><a href="#chat">Chat</a><a href="#shop" id="shopnav" hidden>Shop</a><a href="#goals">Goals</a><a href="#join">Join in</a><a href="#videos">Videos</a><a href="#codes">Codes</a></nav><a class="btn alt" href="https://www.youtube.com/@CorruptedEntity804">Go to channel</a><a class="btn" href="https://www.youtube.com/@CorruptedEntity804?sub_confirmation=1">Subscribe</a></div></header>
 <main id="page">
@@ -168,7 +169,7 @@ const VIDS=[
 // looking for players? NEED=['Need 3 players','Saturday at 5 PM: hide and seek video']   not looking: NEED=null
 const NEED=null;
 // channel trailer: YouTube video ids go here ('' = hidden). Phones start on the Short, computers on the full video.
-const TRAILER='',TRAILER_SHORT='uUD3vc1YTvM';
+const TRAILER='',TRAILER_SHORT='',TRAILER_DAY='2026-12-23'; // no video: a sign shows the day the new one comes out
 // secret codes are stored scrambled: [scrambled code, where to look, main, deep, hot, glow]
 const CODES=[
  [1859120105862858,'My Hardest Kills','#c2410c','#2a0a02','#0b5fd0','#ff8a3d'],
@@ -202,6 +203,10 @@ $('bars').innerHTML=GOALS.map(([g,p])=>`<div class="goal ${SUBS>=g?'done':''}"><
 $('mbars').innerHTML=[['Subscribers',SUBS,1000],['Watch hours',HOURS,4000]].map(([l,h,n])=>`<div class="goal ${h>=n?'done':''}"><h3>${l}</h3><div class="bar"><i style="width:${Math.min(100,h/n*100)}%"></i></div><span>${h>=n?'Done':h.toLocaleString('en-US')+' / '+n.toLocaleString('en-US')}</span></div>`).join('');
 $('vids').innerHTML=VIDS.map(([id,im,t,d])=>{const u=d?'https://www.youtube.com/watch?v='+id:'https://www.youtube.com/shorts/'+id,pic=`<img src="img/${im}.jpg" alt="" loading="lazy">`;
  return d?`<div class="wide"><a href="${u}" aria-label="${t}">${pic}</a><div><h3>${t}</h3><p>${d}</p><a class="btn" href="${u}">Watch the video</a></div></div>`:`<a href="${u}">${pic}<h3>${t}</h3></a>`}).join('');
+if(!TRAILER&&!TRAILER_SHORT&&TRAILER_DAY){
+  const d=new Date().toLocaleDateString('en-CA',{timeZone:'America/Denver'}),n=Math.round((Date.parse(TRAILER_DAY)-Date.parse(d))/864e5),c=document.createElement('div'),i=document.createElement('img'),p=document.createElement('p');
+  c.className='soon';i.src='img/804.webp';i.alt='';p.textContent='Trailer coming '+(n===1?'tomorrow':n===0?'today':'soon');c.append(i,p);$('tbox').replaceChildren(c);$('trailer').hidden=false;
+}
 if(TRAILER||TRAILER_SHORT){
   // YouTube only counts a view when its own play button is pressed, so no custom button and no autoplay
   const show=v=>{const tall=v==='tall',f=document.createElement('iframe');f.className=tall?'tall':'';f.src='https://www.youtube-nocookie.com/embed/'+(tall?TRAILER_SHORT:TRAILER)+'?rel=0&playsinline=1';f.title='CorruptedEntity804 channel trailer';f.loading='lazy';f.allow='encrypted-media; fullscreen; picture-in-picture';f.allowFullscreen=true;
@@ -356,7 +361,7 @@ async function bossLoad(q,said){if(!saved.p)return;const o=$('bsay'),bs=document
 let tab='';const showTab=()=>{const h=location.hash.slice(1),was=tab;tab=h==='owner'&&saved.p?'boss':/^(news|chat|shop|goals|join|videos|codes)$/.test(h)?h:'top';if(tab===was)return;
  const ids={top:['top','need','count','trailer'],shop:['shop','shopwait']}[tab]||[tab];document.querySelectorAll('main>section').forEach(x=>x.classList.toggle('on',ids.includes(x.id)));
  document.querySelectorAll('#nav a,#bossbtn').forEach(a=>{if(a.hash===(tab==='boss'?'#owner':'#'+tab))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
- if(was==='top'){const v=$('tbox').firstChild;if(v)v.replaceWith(v.cloneNode())}
+ if(was==='top'){const v=$('tbox').firstChild;if(v)v.replaceWith(v.cloneNode(true))}
  if(tab==='chat')$('log').scrollTop=$('log').scrollHeight;scrollTo({top:0,behavior:'instant'})};
 const bossView=()=>{showTab();if(tab==='boss')bossLoad()};showTab();
 $('scf').onsubmit=async e=>{e.preventDefault();const f=$('scf'),o=f.querySelector('output'),w=f.elements.word.value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(w.length<4){o.textContent='Use 4 to 16 letters or numbers.';return}if(swears(w)){o.textContent='That has a blocked word. Change it and try again.';return}
