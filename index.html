@@ -25,7 +25,9 @@ header .btn{font:400 17px Anton,Impact,sans-serif;padding:8px 16px;white-space:n
 #top h1{font-size:clamp(42px,6.6vw,88px);-webkit-text-stroke:.14em #000;paint-order:stroke;text-shadow:-5px 0 #ff005a,5px 0 #00e6ff}
 #top p{font-size:clamp(18px,2vw,22px);margin:14px 0 24px}
 .row{display:flex;flex-wrap:wrap;gap:12px}
-#hero{position:relative;align-self:end}#hero img{height:min(600px,72vh);width:auto;margin:20px auto -46px;position:relative}
+#hero{position:relative;align-self:end}#hero .m{position:relative;width:fit-content;margin:20px auto -46px}#hero .m img{height:min(600px,72vh);width:auto;max-width:none}
+#lids{position:absolute;left:31.273%;top:30.909%;width:37.576%;height:11.273%;background:url(data:image/webp;base64,UklGRogCAABXRUJQVlA4IHwCAABwFgCdASo2AXwAPlUqlEajoqIhJSgQcAqJZW7oH6NkiYG8lEE/7t5gMMB54HoA8ivgAP1j9I/9s/g/8qrV5BQgh1Jyd0Q6k5O6HSSmnuw6SVZQvDCZYqvk7jtwFrXaSM5Q1WyzZZcTsmmRyu506Ch0cDk+w24vPtr/leE6uwHvJgEfrUH2GgH1N/rGxWhMAXSZaQ3G7osrWWAi2CtUeRS9C6cik4MSC0j3QSbqW7mwe2EymmuHSQhPIlZBwAD+/MJP6AAAAAkhePuxhoEjZSpu7u7WIvdjEws9WfMrtf/vYMCLWGLsQTD01Tz6B7gero4f85V+nvulh6rzx90rZqLN17+761Fcfafgv9i3rYN3rbiW/z30cOB/VRYL4rqyzc/v0OWMYZ2jehzkg57mBOHJ72N50f/4a/hXUp+jHFkoqU1TRQqm3AWOf4H8DwXwYzT/nV93JNZUJtQ2sd0yzQMXGmesgVdGwE//2fYHA7/Fqlf/6t3q8kB/oJA9zfB8xsIQWaF/Xl/ZtJema/shrei9Vd253WP5Vyr5FYyVV3/nK/l4558FJRdbtkKvx0eJb45r5rJ7XYvLFK8fbe4Yf/1kh4OJp8DS34LNFl1jXf5tdS7wRXUMTABdEQITeeRb35VzacreQk0szP/OQlx9P/hYWIw3i88ibvA20Ph383OO+TxvHHi1ZK7ZrVQ6AUoHOZkMdPUpZOVi/747ZfF5k0T6QH3ZEl/x38bQCRgDOkBKSWz5onirdx0l6ciTht+uYdoRhTl0iz4y7aDCd3wQpv9rWzVj/uSvpYEsj4u9DOaGY6JwK7Mqzv/bC7WAhcYd++XuQJHUgAAAAAAAAAA=) 0 0/100% 100%;opacity:0;animation:blink 6s infinite steps(1)}
+@keyframes blink{0%,45%,47.5%,92%,94%,96%{opacity:0}45.01%,92.01%,94.01%{opacity:1}}
 #hero svg{position:absolute;left:-7%;top:0;width:114%}
 .px{position:absolute;width:34px;height:34px;background:conic-gradient(#ff00d4 25%,#000 0 50%,#ff00d4 0 75%,#000 0) 0 0/17px 17px}
 #giveaway{background:var(--hot)}
@@ -61,15 +63,15 @@ footer{background:#000;padding-block:28px;color:#c4cbd8;font-size:15px;border-to
 @keyframes hit{0%{transform:translate(12px,-6px) skewX(5deg);filter:invert(1)}20%{transform:translate(-16px,4px)}40%{transform:translate(9px,0) skewX(-6deg);filter:hue-rotate(90deg)}70%{transform:translate(-5px,2px)}100%{transform:none}}
 @media(max-width:860px){header .nav{display:none}.vid{grid-template-columns:repeat(2,minmax(0,1fr))}#vault{grid-template-columns:repeat(2,minmax(0,1fr))}.vid .wide{grid-template-columns:1fr;gap:12px}}
 @media(max-width:1000px){header .nav{display:none}}
-@media(max-width:640px){header .in{gap:14px}header .me{font-size:17px;text-shadow:none}header .me img{display:none}header .btn{font-size:14px;padding:10px 9px}#top .in{grid-template-columns:1fr;gap:0;padding-top:30px}#top h1{font-size:11.2vw}#hero img{height:340px;margin-bottom:-26px}#giveaway .in{grid-template-columns:1fr}.days{text-align:left}.goal{grid-template-columns:1fr auto;gap:6px 12px}.goal .bar{grid-column:1/-1;grid-row:2;height:26px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hit{animation:none}}
+@media(max-width:640px){header .in{gap:14px}header .me{font-size:17px;text-shadow:none}header .me img{display:none}header .btn{font-size:14px;padding:10px 9px}#top .in{grid-template-columns:1fr;gap:0;padding-top:30px}#top h1{font-size:11.2vw}#hero .m{margin-bottom:-26px}#hero .m img{height:340px}#giveaway .in{grid-template-columns:1fr}.days{text-align:left}.goal{grid-template-columns:1fr auto;gap:6px 12px}.goal .bar{grid-column:1/-1;grid-row:2;height:26px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hit,#lids{animation:none}}
 </style></head><body>
 <header><div class="in"><a class="me" href="#top"><img src="img/804.webp" width="36" height="48" alt="">CorruptedEntity804</a><a class="nav" href="#giveaway">Giveaway</a><a class="nav" href="#goals">Goals</a><a class="nav" href="#videos">Videos</a><a class="nav" href="#codes">Secret codes</a><a class="btn alt" href="https://www.youtube.com/@CorruptedEntity804">Go to channel</a><a class="btn" href="https://www.youtube.com/@CorruptedEntity804?sub_confirmation=1">Subscribe</a></div></header>
 <main id="page">
 <section id="top"><div class="in"><div><h1>CORRUPTED<br>ENTITY804</h1><p>Fortnite Shorts, live streams with my subs, and giveaways.</p>
 <div class="row"><a class="btn" href="https://www.youtube.com/@CorruptedEntity804?sub_confirmation=1">Subscribe on YouTube</a><a class="btn alt" href="#codes">Enter a secret code</a></div></div>
 <div id="hero"><svg viewBox="0 0 300 220" aria-hidden="true"><g fill="var(--hot)"><path d="M10 20 120 78 104 102 44 92z"/><path d="M290 20 180 78 196 102 256 92z"/></g><path fill="#fff" d="M20 130 46 146 62 136 82 154 104 142 126 160 150 146 174 160 196 142 218 154 238 136 254 146 280 130 262 176 240 166 224 190 200 176 178 200 150 182 122 200 100 176 76 190 60 166 38 176z"/></svg>
-<img src="img/804.webp" width="825" height="1100" alt="804, the channel mascot: a dark hooded figure with glowing green eyes and metal claws"><i class="px" style="left:2%;top:22%"></i><i class="px" style="right:4%;bottom:16%"></i></div></div></section>
+<div class="m"><img src="img/804.webp" width="825" height="1100" alt="804, the channel mascot: a dark hooded figure with glowing green eyes and metal claws"><i id="lids"></i></div><i class="px" style="left:2%;top:22%"></i><i class="px" style="right:4%;bottom:16%"></i></div></div></section>
 
 <section id="giveaway"><div class="in"><div class="days"><div class="big" id="days">29</div><strong id="dlab">December 29, 2026</strong></div>
 <div><h2>250 subs giveaway, part 1</h2><div class="tix"><b>Emote</b><b>500 V-Bucks</b></div>
