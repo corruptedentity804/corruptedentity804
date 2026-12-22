@@ -66,7 +66,7 @@ ol{margin:0;padding-left:22px}li{padding:3px 0}
 #vault button:disabled{cursor:default;color:#aeb6c4}#vault b{font:400 24px/1.1 Anton,Impact,sans-serif;overflow-wrap:anywhere}
 #vault .on{background:var(--c)}#vault .use{outline:4px solid #fff}
 [hidden]{display:none!important}
-body.only main>section:not(#boss),body:not(.only) #boss{display:none}#boss{background:#04123c;min-height:80vh}#boss .row{margin:18px 0}#boss h3{margin:34px 0 10px;font-size:26px}#boss .it{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:#fff;color:#04123c;border:3px solid #000;border-radius:12px;padding:12px 16px;margin-bottom:10px;overflow-wrap:anywhere}#boss .it>div{flex:1 1 220px}#boss .it small{display:block;font-size:15px}#chat #want{font-size:18px;padding:8px 18px;margin:12px 0 0}#boss .it .btn{font-size:18px;padding:8px 18px}#bsay{font-weight:700;min-height:1.5em}
+body.only main>section:not(#boss),body:not(.only) #boss{display:none}#boss{background:#04123c;min-height:80vh}#boss .row{margin:18px 0}#boss h3{margin:34px 0 10px;font-size:26px}#boss .it{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:#fff;color:#04123c;border:3px solid #000;border-radius:12px;padding:12px 16px;margin-bottom:10px;overflow-wrap:anywhere}#boss .it>div{flex:1 1 220px}#boss .it small{display:block;font-size:15px}#chat #want{font-size:18px;padding:8px 18px;margin:12px 0 0}#boss .it .btn{font-size:18px;padding:8px 18px}#bsay,#rsay{font-weight:700;min-height:1.5em}
 #lb{width:min(420px,calc(100vw - 32px));background:#fff;color:#04123c;border:3px solid #000;border-radius:14px;padding:26px}#lb::backdrop{background:#04123cd9}#lb h2{font-size:36px;margin-bottom:10px}#lb [hidden]{display:none}#gbtn{min-height:44px;margin:18px 0 8px}#gerr,#lb output{font-weight:700;color:#be1432;display:block}#lb label{font-weight:700;display:block}#lb input{display:block;width:100%;margin:6px 0 10px;background:#fff;color:#000;border:3px solid #04123c;border-radius:8px;padding:11px 14px;font:500 18px/1.4 Barlow,sans-serif}#lb .btn{margin-top:14px}#lb .link{background:none;border:0;color:#04123c;font:700 16px Barlow,sans-serif;text-decoration:underline;padding:10px 0;cursor:pointer}#lb .fine{font-size:15px;margin-top:12px}#lb :focus-visible{outline-color:#0a7be0}
 footer{background:#000;padding-block:28px;color:#c4cbd8;font-size:15px;border-top:1px solid #2a2d36}footer .in{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between}
 #jump{position:fixed;inset:0;z-index:20;background:#000d;display:none;place-items:center;text-align:center;padding:16px}#jump.on{display:grid}#jump img{height:min(58vh,560px);margin:auto}
@@ -105,7 +105,7 @@ footer{background:#000;padding-block:28px;color:#c4cbd8;font-size:15px;border-to
 <section id="videos"><div class="in"><h2>Watch these first</h2><div class="vid" id="vids"></div>
 <div class="row" style="margin-top:30px"><a class="btn alt" href="https://www.youtube.com/@CorruptedEntity804/shorts">All Shorts</a><a class="btn alt" href="https://www.youtube.com/@CorruptedEntity804/streams">Past streams</a></div></div></section>
 
-<section id="boss"><div class="in"><h2>My tab</h2><p>This only loads with your password. Nobody else can see it.</p><div class="row"><button type="button" class="btn alt" id="bref">Refresh</button><a class="btn" href="#top">Back to the site</a></div><p id="bsay" role="status"></p><div id="blist"></div></div></section>
+<section id="boss"><div class="in"><h2>My tab</h2><p>This only loads with your password. Nobody else can see it.</p><div class="row"><button type="button" class="btn alt" id="bref">Refresh</button><a class="btn" href="#top">Back to the site</a></div><p id="bsay" role="status"></p><div id="blist"></div><h3>Reset codes</h3><p>Start the secret code hunt over.</p><div class="row"><button type="button" class="btn alt" id="rme">Reset just me</button><button type="button" class="btn" id="rall">Reset everyone</button></div><p id="rsay" role="status"></p></div></section>
 
 <section id="codes"><div class="in"><h2>Found a secret code?</h2><p>Green letters and words are hidden in my videos. Each code you type in unlocks new colors for this site. Find all 10 to let 804 out.</p>
 <form id="f"><input id="guess" aria-label="Secret code" placeholder="Type a code" maxlength="16" autocomplete="off" spellcheck="false"><button class="btn" id="go">Unlock</button></form>
@@ -241,10 +241,13 @@ const line=(top,small,...bs)=>{const d=document.createElement('div'),t=document.
 const tap=(txt,cls,fn)=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=txt;b.onclick=fn;return b};
 function bossShow(v){const box=$('blist'),part=(h,list,none)=>{const t=document.createElement('h3'),p=document.createElement('p');t.textContent=h;p.textContent=none;return[t,...(list.length?list:[p])]};
  const act=(r,ok,said)=>()=>bossLoad({a:'set',code:r.code,nick:r.nick,ok},r.nick+' was '+said+'.');
+ const idea=r=>r.parts.some(x=>x[0]==='Type'&&x[1]==='Video idea'),none=v.signups?'None right now.':'This list didn\'t load.';
+ const ups=want=>(v.signups||[]).filter(r=>idea(r)===want).map(r=>{const p=r.parts.filter(x=>x[0]!=='Type'),main=want?p.find(x=>x[0]==='Video idea'):null,rest=p.filter(x=>x!==main).map(x=>x[0]+': '+x[1]).join(', ');
+  return line(main?main[1]:rest||'Empty',[main?rest:'',r.t?short(r.t):''].filter(Boolean).join(' - '),tap('Dismiss','btn alt',()=>bossLoad({a:'dismiss',row:r.row,t:r.t},'Dismissed.')))});
  $('bossbtn').textContent='My tab'+(v.waiting.length?' ('+v.waiting.length+')':'');
  box.replaceChildren(...part('Nickname requests',v.waiting.map(r=>line(r.nick,'Asked '+short(r.t),tap('Approve','btn',act(r,true,'approved')),tap('Deny','btn alt',act(r,false,'denied')))),'Nobody is waiting right now.'),
   ...part('Approved nicknames',v.approved.map(r=>line(r.nick,'',tap('Take back','btn alt',act(r,false,'taken back')))),'None yet.'),
-  ...part('Sign-ups and video ideas',(v.signups||[]).map(r=>line(r.parts.filter(x=>x[0]!=='Type'||r.parts.length<2).map(x=>x[0]+': '+x[1]).join(', '),r.t?short(r.t):'')),v.signups?'None yet.':'The sign-up list didn\'t load.'),
+  ...part('Player sign-ups',ups(false),none),...part('Video ideas',ups(true),none),
   ...part('Secret codes',v.codes.map(c=>line(c,(CODES.find(x=>x[0]===mix(c))||[])[1]||'Not on the site')),''))}
 async function bossLoad(q,said){if(!saved.p)return;const o=$('bsay'),bs=$('blist').querySelectorAll('button');o.textContent='Loading...';bs.forEach(b=>b.disabled=true);
  try{const v=await ask804({a:'list',...q,p:saved.p});if(!saved.p)return;if(v.err){o.textContent={password:'Wrong password. Log out and log in again.',wait:'Too many wrong passwords. Try again in 10 minutes.',gone:'That one changed already. Press Refresh.'}[v.err]||'Google is busy. Try again.';bs.forEach(b=>b.disabled=false);return}
@@ -297,6 +300,13 @@ const shut=()=>$('jump').classList.remove('on');$('shut').onclick=shut;addEventL
 function wipe(t){let n=0;for(const h of Object.keys(st.found))if((st.at[h]||0)<t){delete st.found[h];delete st.at[h];n++}
  if(!n)return 0;if(st.use>=0&&!st.found[CODES[st.use][0]])st.use=-1;save();shut();return n}
 wipe(RESET_BEFORE);paint();
+// reset buttons in my tab. Everyone's browser asks when the last reset was, but only if it has codes saved
+$('rme').onclick=()=>{const n=wipe(Infinity);paint();$('say').textContent='';$('rsay').textContent=n?'Your codes are reset on this device.':'You have no codes to reset.'};
+let sureAll=0;$('rall').onclick=async()=>{const b=$('rall'),o=$('rsay');if(Date.now()>sureAll){sureAll=Date.now()+6e3;b.textContent='Tap again to reset everyone';o.textContent='This erases every code everyone has found. You can\'t undo it.';setTimeout(()=>{if(Date.now()>=sureAll)b.textContent='Reset everyone'},6100);return}
+ sureAll=0;b.textContent='Reset everyone';b.disabled=true;o.textContent='Resetting...';
+ try{const v=await ask804({a:'reset',p:saved.p});if(v.reset){wipe(v.reset);paint();$('say').textContent='';o.textContent='Everyone is reset. It happens the next time they open the site.'}else o.textContent=v.err==='password'?'Wrong password. Log out and log in again.':'That didn\'t work, so nobody was reset. Try again.'}
+ catch(e){o.textContent='That may not have worked. Check your internet and try again.'}b.disabled=false};
+(async()=>{if(!Object.keys(st.found).length)return;try{const v=await(await fetch(API)).json();if(v.reset&&wipe(v.reset)){paint();$('say').textContent='The codes got reset. Find them again!'}}catch(e){}})();
 }
 </script>
 </body></html>
