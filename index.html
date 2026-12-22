@@ -50,7 +50,7 @@ ol{margin:0;padding-left:22px}li{padding:3px 0}
 #chat{background:#fff;color:#04123c}#chat h2+p{margin:10px 0 22px}#chat .two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:start}
 #log{height:380px;overflow-y:auto;background:#e6f1fc;border:3px solid #000;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
 #log div{background:#fff;border-radius:8px;padding:9px 13px;overflow-wrap:anywhere}#log b{margin-right:8px}#log small{color:#4a5a80}#log .wait{opacity:.65}#log p{margin:auto;text-align:center}
-#chat .ask{color:#fff}
+#chat .ask{color:#fff}#ol[hidden]{display:none}#log .own{background:#be1432;color:#fff;font-size:12px;font-weight:700;border-radius:5px;padding:2px 6px;margin-right:8px}
 #videos{background:var(--main)}
 .vid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:24px}
 .vid a{text-decoration:none}.vid img{width:100%;border:4px solid #000;border-radius:12px;aspect-ratio:4/5;object-fit:cover}
@@ -97,7 +97,7 @@ footer{background:#000;padding-block:28px;color:#c4cbd8;font-size:15px;border-to
 
 <section id="chat"><div class="in"><h2>Chat</h2><p>New messages show up in about 5 minutes. Be nice.</p>
 <div class="two"><div id="log" role="log" aria-label="Chat messages" tabindex="0"><p>Loading the chat...</p></div>
-<form class="ask" id="cf"><h3>Say something</h3><label>Nickname<input name="n" maxlength="20" required autocomplete="off" spellcheck="false"></label><label>Message<textarea name="m" rows="3" maxlength="200" required></textarea></label><button class="btn alt">Send</button><output></output><p>Everyone can see your nickname and message. No links, swears or mean stuff. Never share your real name, age, school, address or socials.</p></form></div></div></section>
+<form class="ask" id="cf"><h3>Say something</h3><label>Nickname<input name="n" maxlength="20" required autocomplete="off" spellcheck="false"></label><label id="ol" hidden>Owner password<input name="p" type="password" maxlength="60" autocomplete="off"></label><label>Message<textarea name="m" rows="3" maxlength="200" required></textarea></label><button class="btn alt">Send</button><output></output><p>Everyone can see your nickname and message. No links, swears or mean stuff. Never share your real name, age, school, address or socials.</p></form></div></div></section>
 
 <section id="videos"><div class="in"><h2>Watch these first</h2><div class="vid" id="vids"></div>
 <div class="row" style="margin-top:30px"><a class="btn alt" href="https://www.youtube.com/@CorruptedEntity804/shorts">All Shorts</a><a class="btn alt" href="https://www.youtube.com/@CorruptedEntity804/streams">Past streams</a></div></div></section>
@@ -166,21 +166,25 @@ const ODD=/[^ -~\u00e0-\u00ff\u2018-\u201d\u2026\u2013\u2014\u2600-\u27bf\u2b00-
 const clean=t=>t.toLowerCase().normalize('NFKD').replace(/[\p{Cf}\p{Mn}]/gu,''),
  norm=t=>[[/\b[0-9]+\b/g,' '],[/[@4]/g,'a'],[/3/g,'e'],[/[1!|]/g,'i'],[/0/g,'o'],[/[$5]/g,'s'],[/[7+]/g,'t'],[/8/g,'b'],[/\*/g,'']].reduce((s,r)=>s.replace(...r),t)+' ';
 function bad(text){const t=clean(text);return ODD.test(text.toLowerCase())?'Use normal letters and emojis only.':SWEAR.test(norm(t))?'That has a blocked word. Change it and try again.':RUDE.test(t)?(LINKS.test(t)?'No links, emails or phone numbers.':'That has a blocked word or asks for private stuff. Change it and try again.'):''}
+function swears(t){return SWEAR.test(norm(clean(t)))}
 function badNick(n){return bad(n)||(NICKS.test(norm(clean(n)))||/804/.test(n)?'Pick a different nickname.':'')}
 const csv=s=>{const rows=[[]];let c='',q=false;for(let i=0;i<s.length;i++){const h=s[i];if(q){if(h==='"'){if(s[i+1]==='"'){c+=h;i++}else q=false}else c+=h}else if(h==='"')q=true;else if(h===','){rows.at(-1).push(c);c=''}else if(h==='\n'){rows.at(-1).push(c.replace(/\r$/,''));c='';rows.push([])}else c+=h}rows.at(-1).push(c.replace(/\r$/,''));return rows};
 let mine=[],shown='';
 async function chat(){const box=$('log');let rows;try{const r=await fetch(CHAT_LIST+(CHAT_LIST.includes('?')?'&':'?')+'t='+Math.floor(Date.now()/6e4));if(!r.ok)throw 0;rows=csv(await r.text())}catch(e){if(!shown)box.firstElementChild.textContent='The chat didn\'t load. Try again in a minute.';return}
- const ok=rows.filter(r=>r[1]&&r[2]&&!badNick(r[1])&&!bad(r[2])).slice(0,50).reverse();
+ const ok=rows.filter(r=>r[1]&&r[2]&&(r[3]==='owner'?!swears(r[2]):!badNick(r[1])&&!bad(r[2]))).slice(0,50).reverse();
  mine=mine.filter(m=>!ok.some(r=>r[1]===m[1]&&r[2]===m[2]));const all=[...ok,...mine],key=JSON.stringify(all);if(key===shown)return;
  const low=box.scrollHeight-box.scrollTop-box.clientHeight<60||!shown;shown=key;
  if(!all.length){const p=document.createElement('p');p.textContent='No messages yet. Be the first!';box.replaceChildren(p);return}
  box.replaceChildren(...all.map(r=>{const d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('small');b.textContent=r[1];const v=parseFloat(r[0]);
-  s.textContent=r[3]?' (sent, showing for everyone soon)':v>4e4?' '+new Date((v-25569)*864e5+252e5).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';if(r[3])d.className='wait';d.append(b,r[2],s);return d}));
+  s.textContent=r[4]?' (sent, showing for everyone soon)':v>4e4?' '+new Date((v-25569)*864e5+252e5).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';if(r[4])d.className='wait';d.append(b);if(r[3]==='owner'){const o=document.createElement('span');o.className='own';o.textContent='OWNER';d.append(o)}d.append(r[2],s);return d}));
  if(low)box.scrollTop=box.scrollHeight}
+const isMe=n=>n.toLowerCase().replace(/[^a-z0-9]/g,'')==='corruptedentity804';
+$('cf').elements.n.oninput=e=>{$('ol').hidden=!isMe(e.target.value)};
 $('cf').onsubmit=async e=>{e.preventDefault();const f=$('cf'),o=f.querySelector('output'),b=f.querySelector('button'),n=f.elements.n.value.trim(),m=f.elements.m.value.trim();
- if(!n||!m){o.textContent='Fill in both boxes first.';return}const no=badNick(n)||bad(m)||bad(n+' '+m);if(no){o.textContent=no;return}
+ if(!n||!m){o.textContent='Fill in both boxes first.';return}const own=isMe(n),p=f.elements.p.value.trim();if(own&&!p){o.textContent='That name is taken. If it\'s really you, type the owner password.';return}
+ const no=own?(swears(m)?'That has a blocked word. Change it and try again.':''):badNick(n)||bad(m)||bad(n+' '+m);if(no){o.textContent=no;return}
  b.disabled=true;o.textContent='Sending...';
- try{await fetch(CHAT_FORM,{method:'POST',mode:'no-cors',body:new URLSearchParams({'entry.1469123450':n,'entry.44077239':m})});f.elements.m.value='';mine.push(['',n,m,1]);o.textContent='Sent! Everyone can see it in about 5 minutes.';chat();setTimeout(()=>b.disabled=false,20000)}
+ try{await fetch(CHAT_FORM,{method:'POST',mode:'no-cors',body:new URLSearchParams({'entry.1469123450':own?'CorruptedEntity804 #'+p:n,'entry.44077239':m})});f.elements.m.value='';mine.push(['',own?'CorruptedEntity804':n,m,own?'owner':'',1]);o.textContent=own?'Sent! If the password is right, it shows up in about 5 minutes.':'Sent! Everyone can see it in about 5 minutes.';chat();setTimeout(()=>b.disabled=false,20000)}
  catch(x){o.textContent='That didn\'t send. Check your internet and try again.';b.disabled=false}};
 chat();setInterval(()=>{if(!document.hidden)chat()},6e4);
 let st={found:{},use:-1,at:{}};
