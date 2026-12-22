@@ -95,7 +95,7 @@ footer{background:#000;padding-block:28px;color:#c4cbd8;font-size:15px;border-to
 <form class="ask" data-kind="Video idea"><h3>Suggest a video</h3><label>Your idea<textarea name="idea" rows="3" maxlength="300" required></textarea></label><label>YouTube username (if you want a shoutout)<input name="yt" maxlength="40" autocomplete="off" spellcheck="false"></label><button class="btn alt">Send idea</button><output></output></form></div>
 <p>Only I can see what you send. Usernames only: don't put your real name, age, email or phone number. Signing up doesn't mean you'll get picked.</p></div></section>
 
-<section id="chat"><div class="in"><h2>Chat</h2><p>New messages show up in about 5 minutes. Be nice.</p>
+<section id="chat"><div class="in"><h2>Chat</h2><p>New messages usually show up in a few seconds. Be nice.</p>
 <div class="two"><div id="log" role="log" aria-label="Chat messages" tabindex="0"><p>Loading the chat...</p></div>
 <form class="ask" id="cf"><h3>Say something</h3><label>Nickname<input name="n" maxlength="20" required autocomplete="off" spellcheck="false"></label><label id="ol" hidden>Owner password<input name="p" type="password" maxlength="60" autocomplete="off"></label><label>Message<textarea name="m" rows="3" maxlength="200" required></textarea></label><button class="btn alt">Send</button><output></output><p>Everyone can see your nickname and message. No links, swears or mean stuff. Never share your real name, age, school, address or socials.</p></form></div></div></section>
 
@@ -169,9 +169,13 @@ function bad(text){const t=clean(text);return ODD.test(text.toLowerCase())?'Use 
 function swears(t){return SWEAR.test(norm(clean(t)))}
 function badNick(n){return bad(n)||(NICKS.test(norm(clean(n)))||/804/.test(n)?'Pick a different nickname.':'')}
 const csv=s=>{const rows=[[]];let c='',q=false;for(let i=0;i<s.length;i++){const h=s[i];if(q){if(h==='"'){if(s[i+1]==='"'){c+=h;i++}else q=false}else c+=h}else if(h==='"')q=true;else if(h===','){rows.at(-1).push(c);c=''}else if(h==='\n'){rows.at(-1).push(c.replace(/\r$/,''));c='';rows.push([])}else c+=h}rows.at(-1).push(c.replace(/\r$/,''));return rows};
-let mine=[],shown='';
-async function chat(){const box=$('log');let rows;try{const r=await fetch(CHAT_LIST+(CHAT_LIST.includes('?')?'&':'?')+'t='+Math.floor(Date.now()/6e4));if(!r.ok)throw 0;rows=csv(await r.text())}catch(e){if(!shown)box.firstElementChild.textContent='The chat didn\'t load. Try again in a minute.';return}
+let mine=[],shown='',newest=0,older=0,busy=false,slow=false,near=false,timer=0;
+async function chat(){if(busy)return;busy=true;try{await load()}finally{busy=false}}
+// a new range each time makes Google send a fresh list, not one saved up to 25 s ago (only 50 rows are ever filled)
+async function load(){const box=$('log');let rows;try{const r=await fetch(CHAT_LIST+'&range=A1:D'+(50+Math.floor(Date.now()/3e3)%900)+'&t='+Date.now());if(!r.ok)throw 0;rows=csv(await r.text());slow=false}catch(e){slow=true;if(!shown)box.firstElementChild.textContent='The chat didn\'t load. Try again in a minute.';return}
  const ok=rows.filter(r=>r[1]&&r[2]&&(r[3]==='owner'?!swears(r[2]):!badNick(r[1])&&!bad(r[2]))).slice(0,50).reverse();
+ // Google sometimes hands back an older copy for a moment: only believe it after 3 in a row
+ const top=Math.max(0,...ok.map(r=>parseFloat(r[0])||0));if(top<newest&&++older<3)return;newest=top;older=0;
  mine=mine.filter(m=>!ok.some(r=>r[1]===m[1]&&r[2]===m[2]));const all=[...ok,...mine],key=JSON.stringify(all);if(key===shown)return;
  const low=box.scrollHeight-box.scrollTop-box.clientHeight<60||!shown;shown=key;
  if(!all.length){const p=document.createElement('p');p.textContent='No messages yet. Be the first!';box.replaceChildren(p);return}
@@ -184,9 +188,12 @@ $('cf').onsubmit=async e=>{e.preventDefault();const f=$('cf'),o=f.querySelector(
  if(!n||!m){o.textContent='Fill in both boxes first.';return}const own=isMe(n),p=f.elements.p.value.trim();if(own&&!p){o.textContent='That name is taken. If it\'s really you, type the owner password.';return}
  const no=own?(swears(m)?'That has a blocked word. Change it and try again.':''):badNick(n)||bad(m)||bad(n+' '+m);if(no){o.textContent=no;return}
  b.disabled=true;o.textContent='Sending...';
- try{await fetch(CHAT_FORM,{method:'POST',mode:'no-cors',body:new URLSearchParams({'entry.1469123450':own?'CorruptedEntity804 #'+p:n,'entry.44077239':m})});f.elements.m.value='';mine.push(['',own?'CorruptedEntity804':n,m,own?'owner':'',1]);o.textContent=own?'Sent! If the password is right, it shows up in about 5 minutes.':'Sent! Everyone can see it in about 5 minutes.';chat();setTimeout(()=>b.disabled=false,20000)}
+ try{await fetch(CHAT_FORM,{method:'POST',mode:'no-cors',body:new URLSearchParams({'entry.1469123450':own?'CorruptedEntity804 #'+p:n,'entry.44077239':m})});f.elements.m.value='';mine.push(['',own?'CorruptedEntity804':n,m,own?'owner':'',1]);o.textContent=own?'Sent! If the password is right, everyone sees it in a few seconds.':'Sent! Everyone can usually see it in a few seconds.';chat();setTimeout(()=>b.disabled=false,20000)}
  catch(x){o.textContent='That didn\'t send. Check your internet and try again.';b.disabled=false}};
-chat();setInterval(()=>{if(!document.hidden)chat()},6e4);
+// every 5 s while someone is looking at the chat, once a minute otherwise or when Google is struggling
+const tick=async()=>{clearTimeout(timer);if(!document.hidden)await chat();clearTimeout(timer);timer=setTimeout(tick,near&&!slow&&!document.hidden?5e3:6e4)};
+new IntersectionObserver(e=>{near=e.at(-1).isIntersecting;if(near)tick()}).observe($('chat'));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});tick();
 let st={found:{},use:-1,at:{}};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.found)st={at:{},...s}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
