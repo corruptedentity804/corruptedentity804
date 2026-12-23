@@ -65,6 +65,7 @@ li button{min-height:36px;padding:2px 10px;margin-left:8px;font-size:14px}
 @media(max-width:700px){.live #s2 .wheel{width:100%}}
 @media(prefers-reduced-motion:reduce){.gl,.card{animation:none}}
 a{color:var(--cy)}
+#cut{position:fixed;inset:0;z-index:60;background:#000;display:none}#cut.on{display:block}#cut video{width:100%;height:100%;object-fit:contain;display:block}#cut button{position:absolute;right:16px;bottom:16px;opacity:0;transition:opacity .2s}#cut{cursor:none}#cut button:hover,#cut button:focus-visible{opacity:.8}@media(hover:none){#cut button{opacity:.55}}
 #gate{min-height:100vh;display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;padding:24px 16px}
 #gate p{margin:0;font:clamp(26px,5vw,44px)/1.2 var(--imp);max-width:18em;paint-order:stroke;-webkit-text-stroke:6px #000}
 #gate a,.home{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:12px;background:var(--red);border:4px solid #000;color:#fff;text-decoration:none;font:20px/1.2 var(--imp)}
@@ -83,6 +84,7 @@ a{color:var(--cy)}
     <label class="setup">Spin time <select id="dur"><option value="3">3 sec</option><option value="6">6 sec</option><option value="10" selected>10 sec</option><option value="15">15 sec</option><option value="20">20 sec</option><option value="30">30 sec</option><option value="60">60 sec</option></select></label>
     <label class="setup"><input type="checkbox" id="snd" checked> Sound</label>
     <button id="live" class="own">Stream view</button>
+    <button id="cutgo" class="own" disabled>Loading cutscene</button>
     <a class="home" href="./#wheel">Back to the site</a>
   </div>
 </header>
@@ -145,6 +147,7 @@ Sample 6</textarea>
   <div class="row"><button class="big" id="ok">Confirm</button><button id="reroll">Not here, reroll</button></div>
 </div></div>
 <canvas id="conf"></canvas>
+<div id="cut" role="dialog" aria-modal="true" aria-label="804 cutscene"><video id="cutv" playsinline preload="auto"></video><button id="cutx">Skip</button></div>
 </div>
 <script>
 {
@@ -324,8 +327,26 @@ $('live').onclick=async()=>{
   try{if(on)await document.documentElement.requestFullscreen();else if(document.fullscreenElement)await document.exitFullscreen()}catch(e){}
 };
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)live(false)});
+// ---- the 804 cutscene, owner only: plays over the page, then the wheel is right there
+const cutOn=()=>$('cut').classList.contains('on');
+function cutEnd(){$('cutv').pause();$('cut').classList.remove('on')}
+async function cutLoad(){
+  try{
+    const t=await Promise.all([1,2,3,4].map(async i=>{const x=await fetch('img/w'+i+'.txt');if(!x.ok)throw 0;return x.text()}));
+    const s=atob(t.join('').replace(/\s/g,'')),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);
+    $('cutv').src=URL.createObjectURL(new Blob([b],{type:'video/mp4'}));$('cutgo').textContent='804 cutscene';$('cutgo').onclick=cutPlay;
+  }catch(e){$('cutgo').textContent='Cutscene didn’t load, tap to retry';$('cutgo').onclick=()=>{$('cutgo').disabled=true;$('cutgo').textContent='Loading cutscene';cutLoad()}}
+  $('cutgo').disabled=false;
+}
+function cutPlay(){
+  if(spinning||modalFor)return;
+  const v=$('cutv');$('cutgo').blur();v.muted=!$('snd').checked;v.currentTime=0;$('cut').classList.add('on');v.play().catch(cutEnd);
+}
+$('cutv').onended=$('cutv').onerror=$('cutx').onclick=cutEnd;
+if(own)cutLoad();
 addEventListener('keydown',e=>{
   if(!ok)return;
+  if(cutOn()){if(e.key==='Escape')cutEnd();if(e.code==='Space')e.preventDefault();return}
   if(modalFor){if(e.key==='Escape')$('ok').click();return}
   if(e.code==='Space'&&!e.repeat&&!/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)){e.preventDefault();step===1?spin1():both()}
 });
