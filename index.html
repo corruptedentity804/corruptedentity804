@@ -41,6 +41,7 @@ ol{margin:0;padding-left:22px}li{padding:3px 0}
 #goals{background:#d3e8fb;color:#04123c}#goals p{margin:8px 0 26px}
 .goal{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 124px;gap:18px;align-items:center;padding:11px 0}
 .bar{height:34px;background:#fff;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--main)}
+.bar{position:relative}.bar b{position:absolute;top:0;bottom:0;display:flex;align-items:center;padding:0 10px;font-size:18px;color:#fff;text-shadow:0 0 3px #000,0 1px 2px #000}.bar b.out{text-shadow:none;color:#04123c}#money .bar b.out{color:#fff}
 .done .bar i{background:var(--hot)}.goal span{font-weight:700;text-align:right}
 #money{background:#04123c;color:#fff;border-radius:12px;padding:22px;margin-top:22px}#money>h3{font-size:clamp(24px,3vw,32px);margin-bottom:8px}#money .bar{background:#24376e}
 #need{background:#fff;color:#04123c;padding-block:26px}#need .in{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between}#need p{font-size:20px;font-weight:700;margin-top:6px}
@@ -222,8 +223,10 @@ const ctick=()=>{const ms=at-Date.now(),n=Math.max(0,Math.ceil(ms/1e3));$('count
 ctick();setInterval(ctick,1e3);
 const next=GOALS.find(g=>g[0]>SUBS);$('subs').textContent=SUBS;
 $('togo').textContent=next?`${next[0]-SUBS} more subs to unlock the ${next[1]}`:'Every goal is unlocked';
-$('bars').innerHTML=GOALS.map(([g,p])=>`<div class="goal ${SUBS>=g?'done':''}"><h3>${p}</h3><div class="bar"><i style="width:${Math.min(100,SUBS/g*100)}%"></i></div><span>${SUBS>=g?'Unlocked':SUBS+' / '+g.toLocaleString('en-US')}</span></div>`).join('');
-$('mbars').innerHTML=[['Subscribers',SUBS,1000],['Watch hours',HOURS,4000]].map(([l,h,n])=>`<div class="goal ${h>=n?'done':''}"><h3>${l}</h3><div class="bar"><i style="width:${Math.min(100,h/n*100)}%"></i></div><span>${h>=n?'Done':h.toLocaleString('en-US')+' / '+n.toLocaleString('en-US')}</span></div>`).join('');
+// the % sits inside the filled part, or right after it when that part is too short
+const pbar=(a,b)=>{const p=Math.min(100,a/b*100);return `<div class="bar"><i style="width:${p}%"></i><b${p<20?' class="out"':''} style="${p<20?'left':'right'}:${p<20?p:100-p}%">${Math.floor(p)}%</b></div>`};
+$('bars').innerHTML=GOALS.map(([g,p])=>`<div class="goal ${SUBS>=g?'done':''}"><h3>${p}</h3>${pbar(SUBS,g)}<span>${SUBS>=g?'Unlocked':SUBS+' / '+g.toLocaleString('en-US')}</span></div>`).join('');
+$('mbars').innerHTML=[['Subscribers',SUBS,1000],['Watch hours',HOURS,4000]].map(([l,h,n])=>`<div class="goal ${h>=n?'done':''}"><h3>${l}</h3>${pbar(h,n)}<span>${h>=n?'Done':h.toLocaleString('en-US')+' / '+n.toLocaleString('en-US')}</span></div>`).join('');
 $('vids').innerHTML=VIDS.map(([id,im,t,d])=>{const u=d?'https://www.youtube.com/watch?v='+id:'https://www.youtube.com/shorts/'+id,pic=`<img src="img/${im}.jpg" alt="" loading="lazy">`;
  return d?`<div class="wide"><a href="${u}" aria-label="${t}">${pic}</a><div><h3>${t}</h3><p>${d}</p><a class="btn" href="${u}">Watch the video</a></div></div>`:`<a href="${u}">${pic}<h3>${t}</h3></a>`}).join('');
 if(!TRAILER&&!TRAILER_SHORT&&TRAILER_DAY){
