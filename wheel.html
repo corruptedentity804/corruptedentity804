@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Giveaway Wheel</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="img/804.webp">
+<style>
+:root{color-scheme:dark;--bg:#04123c;--panel:#04123ce6;--ink:#fff;--mut:#bfe3ff;--red:#be1432;--cy:#78e6ff;--yel:#78e6ff;--imp:Impact,Haettenschweiler,'Arial Narrow Bold',sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:repeating-radial-gradient(circle at 50% 55%,#0000 0 150px,#78c8ff40 153px 157px,#0000 160px) fixed,radial-gradient(circle at 50% 55%,#0a8cf0,#0650b4 45%,var(--bg) 95%) fixed var(--bg);color:var(--ink);font:16px/1.45 system-ui,"Segoe UI",Roboto,sans-serif;min-height:100vh;overflow-x:clip}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(0deg,#0000 0 2px,#00000018 2px 4px)}
+.hide{display:none!important}
+header{text-align:center;padding:16px 16px 4px}
+h1{margin:0;font:clamp(30px,6vw,58px)/1.05 var(--imp);overflow-wrap:anywhere}
+h2{margin:0 0 6px;font-size:16px;color:var(--cy)}
+.gl{position:relative;display:inline-block;font-weight:400;letter-spacing:1px;color:#fff;paint-order:stroke;-webkit-text-stroke:6px #000;text-shadow:-4px 0 #ff005a,4px 0 #00e6ff;animation:gj 3.2s infinite steps(1)}
+@keyframes gj{0%,88%,100%{transform:none}90%{transform:translate(4px,-2px) skewX(8deg)}92%{transform:translate(-5px,2px)}94%{transform:translate(2px,0) skewX(-10deg)}96%{transform:none}}
+#sub{color:var(--yel);font:clamp(24px,4.4vw,44px)/1.1 var(--imp);paint-order:stroke;-webkit-text-stroke:6px #000;margin-top:2px;overflow-wrap:anywhere}
+.bar,.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:var(--mut)}
+.bar{justify-content:center;margin-top:8px}.row{margin:10px 0}
+label{display:inline-flex;gap:8px;align-items:center;min-height:44px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--red)}
+select,textarea,input[type=text]{background:#020a26;color:#fff;border:1px solid #78e6ff90;border-radius:10px;padding:10px;font:inherit}
+select{min-height:44px}textarea,input[type=text]{width:100%}textarea{height:180px;resize:vertical;display:block}
+button{font:inherit;color:#fff;cursor:pointer;border-radius:12px;min-height:44px;padding:8px 14px;background:#0a3c96;border:1px solid #78e6ff90}
+button.big{background:var(--red);border:4px solid #000;padding:8px 22px;font:22px/1.2 var(--imp)}
+button:disabled,textarea:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
+main{display:flex;flex-wrap:wrap;gap:22px;justify-content:center;align-items:flex-start;padding:14px 16px 32px;max-width:1240px;margin:auto}
+.wheel{width:min(100%,560px);text-align:center}
+.stage{position:relative;width:100%;aspect-ratio:1;margin:auto}
+canvas{width:100%;height:100%;display:block}
+.pointer{position:absolute;left:50%;top:-6px;margin-left:-22px;border:22px solid transparent;border-bottom:0;border-top:46px solid #fff;filter:drop-shadow(0 0 2px #000) drop-shadow(0 3px 2px #000);z-index:2;transform-origin:50% 0}
+.hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:23%;aspect-ratio:1;border-radius:50%;border:6px solid #000;background:var(--red);color:#fff;font:clamp(16px,3.8vw,32px)/1.05 var(--imp);padding:0;z-index:3}
+.hub:disabled{opacity:1;filter:grayscale(.7)}
+.now{min-height:1.4em;margin-top:8px;font:clamp(24px,4vw,40px)/1.2 var(--imp);paint-order:stroke;-webkit-text-stroke:5px #000;overflow-wrap:anywhere}
+.side{width:min(100%,380px);background:var(--panel);border-radius:18px;padding:16px}
+ol{margin:6px 0;padding-left:28px;font-size:17px}li{padding:3px 0;overflow-wrap:anywhere}
+li button{min-height:36px;padding:2px 10px;margin-left:8px;font-size:14px}
+.mut{color:var(--mut);font-size:15px}
+#s2 textarea{height:110px;margin-top:4px;text-align:left}
+#s2 .wheel{width:min(100%,520px)}
+.res{width:min(100%,680px)}.res li{font-size:19px}
+#modal{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;z-index:10;padding:16px}
+#modal.on{display:flex}
+.card{background:radial-gradient(circle at 50% 30%,#0a78dc,#04123c);border:6px solid #000;box-shadow:0 0 0 4px var(--cy),0 0 50px #0096ff;border-radius:24px;padding:28px 22px;text-align:center;max-width:560px;width:100%;animation:pop .45s ease}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+#mt{font:26px/1.2 var(--imp);paint-order:stroke;-webkit-text-stroke:5px #000}
+#wn{font:clamp(38px,9vw,78px)/1.05 var(--imp);color:var(--yel);paint-order:stroke;-webkit-text-stroke:8px #000;margin:12px 0;overflow-wrap:anywhere}
+#wp{font-size:20px;margin-bottom:18px;overflow-wrap:anywhere}
+#timer{margin:0 0 18px}
+#clock{font:clamp(52px,11vw,92px)/1 var(--imp);paint-order:stroke;-webkit-text-stroke:8px #000;font-variant-numeric:tabular-nums}
+#left{height:12px;border-radius:6px;background:#020a26;overflow:hidden;margin:10px 0}
+#fill{height:100%;background:var(--cy)}
+.low #clock{color:#ff6b86}.low #fill{background:#ff2a55}
+.card .row{justify-content:center;margin:0}
+#conf{position:fixed;inset:0;z-index:20;pointer-events:none}
+.live .setup{display:none!important}
+.live main{max-width:1700px;padding-bottom:12px}
+.live .wheel{width:min(100%,max(280px,calc(100vh - 285px)))}
+.live .hub{font-size:clamp(16px,4.4vh,52px)}
+.live #s2 .wheel{width:min(46%,max(280px,calc(100vh - 480px)))}
+@media(max-width:700px){.live #s2 .wheel{width:100%}}
+@media(prefers-reduced-motion:reduce){.gl,.card{animation:none}}
+a{color:var(--cy)}
+#gate{min-height:100vh;display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;padding:24px 16px}
+#gate p{margin:0;font:clamp(26px,5vw,44px)/1.2 var(--imp);max-width:18em;paint-order:stroke;-webkit-text-stroke:6px #000}
+#gate a,.home{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:12px;background:var(--red);border:4px solid #000;color:#fff;text-decoration:none;font:20px/1.2 var(--imp)}
+.home{min-height:0;padding:6px 14px;font-size:16px}
+.live .home,.fun .own{display:none!important}
+</style>
+</head>
+<body>
+<div id="gate" class="hide"><h1 class="gl">Giveaway wheel</h1><p id="gsay"></p><a href="./#wheel">Back to the site</a></div>
+<div id="app" class="hide">
+<header>
+  <h1 class="gl" data-t="CORRUPTEDENTITY804">CORRUPTEDENTITY804</h1>
+  <div id="sub"></div>
+  <div class="bar">
+    <strong id="stepTag"></strong>
+    <label class="setup">Spin time <select id="dur"><option value="3">3 sec</option><option value="6">6 sec</option><option value="10" selected>10 sec</option><option value="15">15 sec</option><option value="20">20 sec</option><option value="30">30 sec</option><option value="60">60 sec</option></select></label>
+    <label class="setup"><input type="checkbox" id="snd" checked> Sound</label>
+    <button id="live" class="own">Stream view</button>
+    <a class="home" href="./#wheel">Back to the site</a>
+  </div>
+</header>
+
+<main id="s1">
+  <div class="wheel">
+    <div class="stage"><div class="pointer"></div><canvas id="c1" width="1000" height="1000"></canvas><button class="hub" id="spin1">SPIN</button></div>
+    <div class="now" id="now1"></div>
+  </div>
+  <div class="side">
+    <div class="setup">
+      <h2>Names, one per line</h2>
+      <textarea id="names" aria-label="Names, one per line" spellcheck="false" placeholder="Paste your entries here">Sample 1
+Sample 2
+Sample 3
+Sample 4
+Sample 5
+Sample 6</textarea>
+      <div class="row"><strong id="count"></strong><span id="dupes"></span></div>
+      <div class="row"><button id="dedupe">Remove duplicates</button><button id="shuf">Shuffle</button><button id="clrN">Clear names</button></div>
+      <label><input type="checkbox" id="rm" checked> Take winners off the wheel</label>
+    </div>
+    <h2 id="hh">Winners</h2>
+    <ol id="hist"></ol>
+    <div class="mut own" id="need"></div>
+    <div class="row own"><button class="big" id="next">Match prizes</button></div>
+    <div class="setup own">
+      <h2>Giveaway title</h2>
+      <input type="text" id="title" aria-label="Giveaway title" maxlength="60" value="250 SUBS GIVEAWAY: PART 1">
+      <div class="row"><button id="reset">Start over</button></div>
+    </div>
+  </div>
+</main>
+
+<main id="s2" class="hide">
+  <div class="wheel">
+    <h2>Winners</h2>
+    <div class="stage"><div class="pointer"></div><canvas id="cw" width="1000" height="1000"></canvas><button class="hub" id="spinW">SPIN BOTH</button></div>
+    <div class="now" id="nowW"></div>
+  </div>
+  <div class="wheel">
+    <h2>Prizes</h2>
+    <div class="stage"><div class="pointer"></div><canvas id="cp" width="1000" height="1000"></canvas><button class="hub" id="spinP">SPIN BOTH</button></div>
+    <div class="now" id="nowP"></div>
+  </div>
+  <div class="side res">
+    <h2>Results</h2>
+    <ol id="pairs"></ol>
+    <div class="mut" id="pnone">Spin both wheels to match a winner with a prize.</div>
+    <div class="row"><button id="back">Back to names</button><button id="undo">Undo last match</button><button id="copy">Copy results</button></div>
+    <div class="setup"><h2>Prizes, one per line</h2>
+    <textarea id="prizes" aria-label="Prizes, one per line" spellcheck="false" placeholder="Type your prizes here">Emote
+500 V-Bucks</textarea></div>
+  </div>
+</main>
+
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="card">
+  <div id="mt"></div><div id="wn"></div><div id="wp"></div>
+  <div id="timer"><div id="clock" role="timer">1:00</div><div id="left"><div id="fill"></div></div><button id="more">Add 30 sec</button></div>
+  <div class="row"><button class="big" id="ok">Confirm</button><button id="reroll">Not here, reroll</button></div>
+</div></div>
+<canvas id="conf"></canvas>
+</div>
+<script>
+{
+// the owner can always open it. Everyone else gets a just-for-fun copy, only while the giveaway is on
+// change OPEN together with "at" in index.html
+const OPEN=Date.UTC(2026,11,29,21),SHUT=OPEN+72e5;
+let own=false;try{own=!!JSON.parse(localStorage.getItem('ce804-chat')||'{}').p}catch(e){}
+const isOpen=()=>Date.now()>=OPEN&&Date.now()<SHUT,ok=own||isOpen(),FUN=!own;
+document.getElementById(ok?'app':'gate').classList.remove('hide');document.body.classList.toggle('fun',FUN);
+document.getElementById('gsay').textContent=Date.now()<OPEN?'The wheel opens for the giveaway: December 29 at 2 PM MST.':'The wheel opens for the next giveaway.';
+if(!ok)setInterval(()=>{if(isOpen())location.reload()},5000);
+const $=i=>document.getElementById(i),S=1000,R=470,TAU=Math.PI*2,KEY=FUN?'ce804-wheel-fun':'ce804-wheel';
+const cols=['#0a6ad8','#04123c','#ffffff','#be1432','#06307e','#78e6ff'];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const lines=v=>v.split('\n').map(s=>s.trim()).filter(Boolean);
+// fair whole number from 0 to n-1 (no bias)
+function pick(n){const a=new Uint32Array(1),lim=Math.floor(4294967296/n)*n;do crypto.getRandomValues(a);while(a[0]>=lim);return a[0]%n}
+let winners=[],pairs=[],step=1,spinning=false,modalFor=0,ac=null;
+
+// ---- sound
+function tone(f,len,vol,type,at){
+  if(!ac||!$('snd').checked)return;
+  const t=ac.currentTime+(at||0),o=ac.createOscillator(),g=ac.createGain();
+  o.type=type||'square';o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+len);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len);
+}
+function wake(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
+function fanfare(){[523,659,784,1047].forEach((f,i)=>tone(f,i===3?.7:.18,.12,'sawtooth',i*.13))}
+
+// ---- wheel
+function Wheel(id,now,get,empty){
+  const cv=$(id),cx=cv.getContext('2d'),face=document.createElement('canvas'),ptr=cv.parentNode.querySelector('.pointer');
+  face.width=face.height=S;let ang=0,n=[];
+  const at=()=>{const a=TAU/n.length;return Math.floor((((-Math.PI/2-ang)%TAU+TAU)%TAU)/a)%n.length};
+  function paint(){
+    cx.clearRect(0,0,S,S);cx.save();cx.translate(S/2,S/2);cx.rotate(ang);cx.drawImage(face,-S/2,-S/2);cx.restore();
+  }
+  this.draw=()=>{
+    n=get();const f=face.getContext('2d');f.setTransform(1,0,0,1,0,0);f.clearRect(0,0,S,S);f.translate(S/2,S/2);
+    f.beginPath();f.arc(0,0,R+20,0,TAU);f.fillStyle='#000';f.fill();f.beginPath();f.arc(0,0,R+12,0,TAU);f.fillStyle='#78e6ff';f.fill();
+    f.beginPath();f.arc(0,0,R,0,TAU);f.fillStyle='#06307e';f.fill();
+    if(!n.length){ang=0;f.fillStyle='#fff';f.font='bold 44px sans-serif';f.textAlign='center';f.fillText(empty,0,-150)}
+    const a=TAU/n.length,fs=Math.min(48,a*R*.75);
+    n.forEach((t,i)=>{
+      let c=i%cols.length;if(i&&i===n.length-1&&c===0)c=2;   // first and last slice never share a colour
+      f.beginPath();f.moveTo(0,0);f.arc(0,0,R,i*a,(i+1)*a);f.closePath();f.fillStyle=cols[c];f.fill();
+      if(fs>4){f.lineWidth=Math.min(3,fs/6);f.strokeStyle='#000';f.stroke()}
+      if(fs<9)return;
+      f.save();f.rotate(i*a+a/2);f.textAlign='right';f.textBaseline='middle';f.fillStyle=c===2||c===5?'#04123c':'#fff';f.font=(fs>16?fs*1.1+'px Impact,':'bold '+fs+'px ')+'sans-serif';
+      let s=t;while(f.measureText(s).width>R-150&&s.length>3)s=s.slice(0,-2);
+      f.fillText(s===t?t:s+'…',R-24,0);f.restore();
+    });
+    paint();if(!spinning)$(now).textContent='';
+  };
+  // the winner is picked at random first, then the wheel is aimed at it
+  this.spin=(ms,ticks)=>new Promise(res=>{
+    const idx=pick(n.length),a=TAU/n.length,edge=(Math.random()-.5)*a*.8;
+    const target=-Math.PI/2-(idx*a+a/2+edge),start=ang%TAU;
+    const total=(((target-start)%TAU)+TAU)%TAU+TAU*Math.max(3,Math.round(ms/1000*.9)),t0=performance.now();
+    let last=-1,lt=0;
+    (function frame(t){
+      const p=Math.min(1,Math.max(0,(t-t0)/ms));ang=start+total*(1-(1-p)**4.5);paint();
+      const k=at();
+      if(k!==last){
+        $(now).textContent=n[k];
+        if(ticks&&t-lt>45&&last>=0){tone(900+600*p,.03,.06);lt=t;if(!calm)ptr.animate([{transform:'rotate(-14deg)'},{transform:'none'}],90)}
+        last=k;
+      }
+      if(p<1)requestAnimationFrame(frame);else res(idx);
+    })(t0);
+  });
+  this.at=at;
+}
+const w1=new Wheel('c1','now1',()=>lines($('names').value),'Add names');
+const ww=new Wheel('cw','nowW',()=>winners.map(w=>w.n),'No winners left');
+const wp=new Wheel('cp','nowP',()=>lines($('prizes').value),'No prizes left');
+
+// ---- confetti
+const cf=$('conf'),fx=cf.getContext('2d');let bits=[],run=false;
+function confetti(){
+  if(calm)return;
+  cf.width=innerWidth;cf.height=innerHeight;
+  for(let i=0;i<170;i++){const l=i%2;bits.push({x:l?0:cf.width,y:cf.height*.75,vx:(l?1:-1)*(4+Math.random()*13),vy:-9-Math.random()*13,s:6+Math.random()*9,c:['#0a8cf0','#78e6ff','#fff','#ff2a55'][i%4],r:Math.random()*6})}
+  if(run)return;run=true;
+  (function f(){fx.clearRect(0,0,cf.width,cf.height);bits=bits.filter(b=>b.y<cf.height+30);
+    for(const b of bits){b.x+=b.vx;b.y+=b.vy;b.vy+=.32;b.vx*=.99;b.r+=.15;fx.save();fx.translate(b.x,b.y);fx.rotate(b.r);fx.fillStyle=b.c;fx.fillRect(-b.s/2,-b.s/4,b.s,b.s/2);fx.restore()}
+    if(bits.length)requestAnimationFrame(f);else run=false})();
+}
+
+// ---- save and restore
+const boxes=['rm','snd'],texts=['names','prizes','dur','title'];
+const state=()=>({v:1,winners,pairs,step,...Object.fromEntries(texts.map(i=>[i,$(i).value])),...Object.fromEntries(boxes.map(i=>[i,$(i).checked]))});
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state()))}catch(e){}}
+function load(d){
+  if(!d||d.v!==1)return;
+  texts.forEach(i=>{if(typeof d[i]==='string')$(i).value=d[i]});boxes.forEach(i=>{if(typeof d[i]==='boolean')$(i).checked=d[i]});
+  winners=d.winners||[];pairs=d.pairs||[];step=d.step===2?2:1;
+}
+
+// ---- screen
+function list(ol,arr,fill){ol.replaceChildren(...arr.map((x,i)=>{const li=document.createElement('li');fill(li,x,i);return li}))}
+function ui(){
+  const n=lines($('names').value),p=lines($('prizes').value),d=n.length-new Set(n.map(s=>s.toLowerCase())).size;
+  $('sub').textContent=FUN?'JUST FOR FUN, NOT THE REAL GIVEAWAY':$('title').value;
+  $('stepTag').textContent=FUN?'The real winner gets picked on my stream.':step===1?'Step 1: pick winners':'Step 2: match prizes';
+  $('s1').classList.toggle('hide',step!==1);$('s2').classList.toggle('hide',step!==2);
+  $('count').textContent=n.length+(n.length===1?' entry':' entries');
+  $('dupes').textContent=d?d+(d===1?' duplicate':' duplicates'):'';
+  const left=p.length-winners.length;
+  $('need').textContent=!p.length?'No prizes left to win.':left>0?'Pick '+left+' more for '+p.length+(p.length===1?' prize.':' prizes.'):left<0?'You have more winners than prizes.':'All set. Time to match prizes.';
+  list($('hist'),winners,(li,w,i)=>{li.textContent=w.n;const b=document.createElement('button');b.textContent='Put back';b.className='setup';b.disabled=spinning;
+    b.onclick=()=>{if(w.off)$('names').value=lines($('names').value).concat(w.n).join('\n');winners.splice(i,1);all()};li.append(b)});
+  list($('pairs'),pairs,(li,x)=>{li.textContent=x.w.n+' wins '+x.p});
+  $('pnone').classList.toggle('hide',!!pairs.length);
+  document.querySelectorAll('header select,main button,main textarea,main input').forEach(e=>{e.disabled=spinning});
+  if(!spinning){
+    $('spin1').disabled=!n.length;$('next').disabled=!winners.length&&!pairs.length;$('dedupe').disabled=!d;
+    $('spinW').disabled=$('spinP').disabled=!winners.length||!p.length;$('undo').disabled=$('copy').disabled=!pairs.length;
+  }
+  save();
+}
+function all(){ui();if(step===1)w1.draw();else{ww.draw();wp.draw()}}
+function show(t,name,sub,re){modalFor=re?1:2;$('mt').textContent=t;$('wn').textContent=name;$('wp').textContent=sub;$('reroll').classList.toggle('hide',!re);$('ok').textContent=re?'They’re here':'Nice';$('timer').classList.toggle('hide',!re);if(re)countdown();$('modal').classList.add('on');$('ok').focus();fanfare();confetti()}
+// ---- one minute for the winner to answer; it never rerolls by itself
+const ASK='Say something in chat to claim your spot!';
+let end=0,full=60,tick=0,shown=-1;
+function countdown(){full=60;end=Date.now()+60000;shown=-1;clearInterval(tick);tick=setInterval(beat,100);beat()}
+function beat(){
+  const ms=Math.max(0,end-Date.now()),s=Math.ceil(ms/1000);$('fill').style.width=ms/full/10+'%';
+  if(s===shown)return;shown=s;
+  $('clock').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');$('timer').classList.toggle('low',s<=10);
+  if(s>0&&s<=10)tone(s<=3?1100:800,.09,.09);
+  if(!s){clearInterval(tick);$('mt').textContent='Time’s up!';$('wp').textContent='No answer? Reroll for a new winner.';tone(220,.5,.13,'sawtooth');tone(150,.8,.13,'sawtooth',.35)}
+}
+$('more').onclick=()=>{
+  const ms=Math.max(0,end-Date.now())+30000;end=Date.now()+ms;full=Math.max(full,ms/1000);shown=-1;
+  $('mt').textContent='Winner #'+(winners.length+pairs.length);$('wp').textContent=ASK;clearInterval(tick);tick=setInterval(beat,100);beat();
+};
+function close(){clearInterval(tick);$('modal').classList.remove('on');modalFor=0}
+const ms=()=>+$('dur').value*1000;
+
+async function spin1(){
+  const n=lines($('names').value);if(spinning||!n.length)return;
+  wake();spinning=true;ui();w1.draw();
+  const i=await w1.spin(ms(),true);spinning=false;
+  const off=$('rm').checked;winners.push({n:n[i],off});
+  if(off){n.splice(i,1);$('names').value=n.join('\n')}
+  ui();if(FUN)show('Just for fun',winners.at(-1).n,'This is not the real giveaway. The real winner gets picked on my stream.',false);else show('Winner #'+(winners.length+pairs.length),winners.at(-1).n,ASK,true);
+}
+async function both(){
+  const p=lines($('prizes').value);if(spinning||!winners.length||!p.length)return;
+  wake();spinning=true;ui();ww.draw();wp.draw();
+  const [i,j]=await Promise.all([ww.spin(ms(),true),wp.spin(ms()+(calm?0:1200),true)]);spinning=false;
+  const w=winners.splice(i,1)[0],pr=p.splice(j,1)[0];$('prizes').value=p.join('\n');pairs.push({w,p:pr});
+  ui();show(w.n+' wins',pr,'Congratulations!',false);
+}
+$('spin1').onclick=spin1;$('spinW').onclick=$('spinP').onclick=both;
+$('ok').onclick=()=>{close();all()};
+$('reroll').onclick=()=>{     // missing winner is dropped, and stays off the wheel
+  const w=winners.pop();
+  if(w&&!w.off){const n=lines($('names').value),k=n.indexOf(w.n);if(k>=0)n.splice(k,1);$('names').value=n.join('\n')}
+  close();all();spin1();
+};
+$('names').oninput=$('prizes').oninput=all;$('title').oninput=ui;
+['dur','rm','snd'].forEach(i=>$(i).onchange=ui);
+$('dedupe').onclick=()=>{const s=new Set();$('names').value=lines($('names').value).filter(x=>{const k=x.toLowerCase();return !s.has(k)&&s.add(k)}).join('\n');all()};
+$('shuf').onclick=()=>{const n=lines($('names').value);for(let i=n.length-1;i>0;i--){const j=pick(i+1);[n[i],n[j]]=[n[j],n[i]]}$('names').value=n.join('\n');all()};
+function twice(id,text,fn){let t=0;$(id).onclick=()=>{const b=$(id);if(t){clearTimeout(t);t=0;b.textContent=text;fn()}else{b.textContent='Tap again to confirm';t=setTimeout(()=>{t=0;b.textContent=text},3000)}}}
+twice('clrN','Clear names',()=>{$('names').value='';all()});
+twice('reset','Start over',()=>{$('names').value='';winners=[];pairs=[];$('prizes').value='Emote\n500 V-Bucks';step=1;all()});
+$('next').onclick=()=>{step=2;all()};$('back').onclick=()=>{step=1;all()};
+$('undo').onclick=()=>{const x=pairs.pop();winners.push(x.w);$('prizes').value=lines($('prizes').value).concat(x.p).join('\n');all()};
+$('copy').onclick=async()=>{const b=$('copy');try{await navigator.clipboard.writeText(pairs.map(x=>x.w.n+' - '+x.p).join('\n'));b.textContent='Copied'}catch(e){b.textContent='Copy failed'}setTimeout(()=>b.textContent='Copy results',1500)};
+function live(on){document.body.classList.toggle('live',on);$('live').textContent=on?'Exit stream view':'Stream view'}
+$('live').onclick=async()=>{
+  const on=!document.body.classList.contains('live');live(on);
+  try{if(on)await document.documentElement.requestFullscreen();else if(document.fullscreenElement)await document.exitFullscreen()}catch(e){}
+};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)live(false)});
+addEventListener('keydown',e=>{
+  if(!ok)return;
+  if(modalFor){if(e.key==='Escape')$('ok').click();return}
+  if(e.code==='Space'&&!e.repeat&&!/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)){e.preventDefault();step===1?spin1():both()}
+});
+if(ok){let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}load(s);if(FUN){step=1;$('hh').textContent='Landed on'}all()}
+}
+</script>
+</body>
+</html>
