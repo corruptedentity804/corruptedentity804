@@ -10,12 +10,14 @@ const st=document.createElement('style');st.textContent=`
 #gover{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;gap:12px;padding:18px;background:#02040cb8}#gover[hidden]{display:none}
 #gover h3{font-size:clamp(34px,6vw,68px)}#gover p{max-width:34ch;font-weight:700}#gover .q{color:#5dff9b}#gover .row{justify-content:center}
 #gbar{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between;margin-top:14px;font-weight:700}#gbar .btn{font-size:18px;padding:8px 18px}
+#gbig{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:2147483000;pointer-events:none;background:#010409}#gbig[hidden]{display:none}
 @media(max-width:700px){#gstage{aspect-ratio:4/5;max-height:none}#ghud{font-size:19px;padding:10px 12px}}`;
 document.head.append(st);
 const mk=(t,id,x)=>{const e=document.createElement(t);if(id)e.id=id;if(x)e.textContent=x;return e};
 const stage=mk('div','gstage'),cv=mk('canvas'),hud=mk('div','ghud'),hn=mk('span'),hf=mk('span'),ht=mk('span'),msg=mk('div','gmsg'),over=mk('div','gover'),bar=mk('div','gbar'),best=mk('span'),snd=mk('button');
 cv.tabIndex=0;cv.setAttribute('aria-label','804 Hotel game. Move the flashlight with your mouse, finger or arrow keys.');over.setAttribute('role','status');
 hud.append(hn,ht,hf);stage.append(cv,hud,msg,over);snd.type='button';snd.className='btn alt';bar.append(best,snd);box.append(stage,bar);
+const big=mk('canvas','gbig'),bc=big.getContext('2d');big.hidden=true;big.setAttribute('aria-hidden','true');document.body.append(big);
 const c=cv.getContext('2d'),dk=mk('canvas'),d=dk.getContext('2d'),room=mk('canvas');
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,R=Math.random,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
 const im=s=>{const i=new Image();i.src=s;return i},who=im('img/804.webp'),yell=im('img/804-out.webp');
@@ -35,7 +37,7 @@ function tone(f,f2,len,vol,type='sine',at=0){if(!A)return;const t=A.currentTime+
 function burst(len,vol,f){if(!A)return;const t=A.currentTime,n=A.createBufferSource(),b=A.createBiquadFilter(),g=A.createGain();n.buffer=audio.noise;b.type='lowpass';b.frequency.setValueAtTime(f,t);b.frequency.exponentialRampToValueAtTime(200,t+len);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0008,t+len);n.connect(b);b.connect(g);g.connect(out);n.start(t);n.stop(t+len)}
 const level=(g,v,s=.15)=>{if(A&&g)g.gain.setTargetAtTime(v,A.currentTime,s)};
 const sfx={fix(){tone(330,660,.16,.2,'triangle');tone(660,662,.5,.13,'sine',.1)},broke(){burst(.3,.3,3000);tone(300,70,.35,.2,'triangle')},beat(v){tone(62,38,.2,v);tone(55,34,.22,v*.7,'sine',.17)},gone(){tone(420,90,.5,.09,'triangle')},
- got(){burst(1,.6,3400);[180,233,277].forEach(f=>tone(f*2.2,f*.5,1.1,.13,'sawtooth'));tone(75,28,1.2,.6)},win(){[220,277,330,440].forEach((f,i)=>tone(f,f,.9,.12,'triangle',i*.13))}};
+ slam(){burst(.8,.7,2600);[140,185,220].forEach(f=>tone(f*2.4,f*.4,1,.14,'sawtooth'));tone(95,24,1.3,.75)},got(){burst(1,.6,3400);[180,233,277].forEach(f=>tone(f*2.2,f*.5,1.1,.13,'sawtooth'));tone(75,28,1.2,.6)},win(){[220,277,330,440].forEach((f,i)=>tone(f,f,.9,.12,'triangle',i*.13))}};
 const quiet=()=>{level(drone,0);level(hiss,0,.05)};
 const label=()=>{snd.textContent=save.mute?'Sound is off':'Sound is on';snd.setAttribute('aria-pressed',!save.mute);best.textContent=save.fast?'Your fastest stay: '+exact(save.fast)+(save.out?'. You escaped Room 804!':''):save.best?save.best>4?'You survived all 5 nights':'Your best: night '+save.best+' of 5':'Your best: no nights yet'};
 snd.onclick=()=>{save.mute=save.mute?0:1;if(out)out.gain.value=save.mute?0:.8;keep();label()};
@@ -117,14 +119,18 @@ function step(dt){S.t+=dt;const n=hard(S.night),g=S.g;
   if(S.fx.every(o=>o.ok)){cleared();return}
   if(n>=4&&S.broke<(n>7?5:Math.min(3,n-3))){S.brk-=dt;if(S.brk<0){S.brk=n>7?7+R()*4:10+R()*5;const k=S.fx.filter(o=>o.ok);if(k.length){const o=k[R()*k.length|0];o.ok=false;o.v=0;S.broke++;sfx.broke();note('He broke a fuse!');hudUp()}}}
   if(S.say>0&&(S.say-=dt)<=0)msg.textContent='';
- }else if(S.mode==='dead'){const was=S.dt;S.dt+=dt;if(was<1.7&&S.dt>=1.7&&S.night>5)desk(S.esc?'You escaped Room 804':'Room 804 got you',S.esc?[['Every fuse is fixed, and you got out.'],['804: you were supposed to stay.','q']]:[[S.fx.filter(f=>f.ok).length+' of '+S.fx.length+' fuses fixed'],['804: '+HINT[R()*HINT.length|0],'q']],()=>['Try Room 804 again',roomIn]);else if(was<1.7&&S.dt>=1.7)desk('804 got you',[['Your stay is over. Night '+S.night+', '+S.fx.filter(f=>f.ok).length+' of '+S.fx.length+' fuses fixed'],['804: '+HINT[R()*HINT.length|0],'q']])}
+ }else if(S.mode==='dead'){const was=S.dt;S.dt+=dt;if(!calm&&was<.5&&S.dt>=.5)sfx.slam();if(was<1.7&&S.dt>=1.7&&S.night>5)desk(S.esc?'You escaped Room 804':'Room 804 got you',S.esc?[['Every fuse is fixed, and you got out.'],['804: you were supposed to stay.','q']]:[[S.fx.filter(f=>f.ok).length+' of '+S.fx.length+' fuses fixed'],['804: '+HINT[R()*HINT.length|0],'q']],()=>['Try Room 804 again',roomIn]);else if(was<1.7&&S.dt>=1.7)desk('804 got you',[['Your stay is over. Night '+S.night+', '+S.fx.filter(f=>f.ok).length+' of '+S.fx.length+' fuses fixed'],['804: '+HINT[R()*HINT.length|0],'q']])}
  else if(S.mode==='clear'){const was=S.dt;S.dt+=dt;if(was<1.8&&S.dt>=1.8){const k=S.night;if(k===5){won();return}if(k>5){S.mode='dead';S.dt=0;S.esc=1;save.out=1;keep();label();sfx.got();return}screen('Night '+k+' done',[['The lights are on. For now.'],[k===2?'804: your flashlight is getting old.':k===3?'804: i can break things too.':'804: again.','q']],[['Start night '+(k+1),()=>begin(k+1)]])}}}
 function eyes(p,a){const k=p.h/1100,X=v=>p.x+(v-413)*k,Y=v=>p.y+(v-410)*k;c.save();c.globalCompositeOperation='lighter';c.globalAlpha=a;
  [[333,400],[492,400]].forEach(([ex,ey])=>{const r=130*k+3,g=c.createRadialGradient(X(ex),Y(ey),0,X(ex),Y(ey),r);g.addColorStop(0,'#2bff7a88');g.addColorStop(1,'#2bff7a00');c.fillStyle=g;c.fillRect(X(ex)-r,Y(ey)-r,r*2,r*2)});
  c.globalCompositeOperation='source-over';c.fillStyle='#3dff80';[[280,368,386,379,374,424,291,429],[440,380,545,369,534,430,451,424]].forEach(e=>{c.beginPath();for(let i=0;i<8;i+=2)c.lineTo(X(e[i]),Y(e[i+1]));c.fill()});c.restore()}
 function hole(x,y,r,a){const g=d.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(0,0,0,${a})`);g.addColorStop(.45,`rgba(0,0,0,${a*.86})`);g.addColorStop(.8,`rgba(0,0,0,${a*.25})`);g.addColorStop(1,'rgba(0,0,0,0)');d.fillStyle=g;d.fillRect(x-r,y-r,r*2,r*2)}
 const LC={lice:'70,190,255',lred:'255,50,80',lgreen:'50,255,120'};
-function draw(){if(!size())return;const g=S.g,t=S.t,X=S.lx*W,Y=S.ly*H,r=rad()*1.45,u=Math.min(W,H*1.2)/100;c.setTransform(q,0,0,q,0,0);d.setTransform(q,0,0,q,0,0);
+// the jump scare covers the whole screen: he rushes in, stops, then his face hits the glass
+function scare(){const w=innerWidth,h=innerHeight,k=Math.min(devicePixelRatio||1,1.5),t=S.dt,out3=v=>1-Math.pow(1-cl(v),3);if(big.width!==(w*k|0)||big.height!==(h*k|0)){big.width=w*k;big.height=h*k}big.hidden=false;bc.setTransform(k,0,0,k,0,0);
+ const z=(lerp(.35,1.35,out3(t/.2))+lerp(0,S.esc?3.2:2.2,out3((t-.5)/.16))+t*.12)*Math.min(w,h),j=t<.5?6*(1-t):26*Math.max(0,1.35-t),x=w/2+Math.sin(t*71)*j,y=h*.5+Math.cos(t*57)*j;
+ bc.fillStyle='#010409';bc.fillRect(0,0,w,h);const g=bc.createRadialGradient(x,y,0,x,y,Math.max(w,h)*.75);g.addColorStop(0,'#0c6a35');g.addColorStop(1,'#0c6a3500');bc.fillStyle=g;bc.fillRect(0,0,w,h);if(yell.naturalWidth)bc.drawImage(yell,x-z*.375,y-z*.407,z*.75,z)}
+function draw(){if(!calm&&S.mode==='dead'&&S.dt<1.7&&cv.offsetParent)scare();else big.hidden=true;if(!size())return;const g=S.g,t=S.t,X=S.lx*W,Y=S.ly*H,r=rad()*1.45,u=Math.min(W,H*1.2)/100;c.setTransform(q,0,0,q,0,0);d.setTransform(q,0,0,q,0,0);
  const on=S.mode==='clear'?cl((S.dt-.25)*1.6):0,p=g.on?spot():null;c.globalAlpha=1;c.drawImage(room,0,0,W,H);if(S.night>5&&S.mode!=='idle'){c.fillStyle='#00ff6a26';c.fillRect(0,0,W,H)}const lc=LC[who804().light],lt=lc||'190,220,255';
  S.fx.forEach(o=>{const x=o.x*W,y=o.y*H,w=5.2*u,h=7*u;c.fillStyle='#0a0f22';c.fillRect(x-w/2-2,y-h/2-2,w+4,h+4);c.fillStyle=o.ok?'#9fc4ff':'#7c8cb8';c.fillRect(x-w/2,y-h/2,w,h);c.fillStyle=o.ok?'#e9f4ff':'#1a2140';c.fillRect(x-w*.3,y-h*.32,w*.6,h*.34);c.fillStyle=o.ok?'#1fa2ff':'#be1432';c.beginPath();c.arc(x,y+h*.26,u*.75,0,7);c.fill()});
  const body=(b)=>who.naturalWidth&&c.drawImage(who,b.x-b.w/2,b.y-b.h*.373,b.w,b.h);if(p)body(p);if(S.mode==='clear'&&S.dt<2.6){const b={x:W/2,y:H*.485,h:H*.2,w:H*.15};c.globalAlpha=cl((2.6-S.dt)*2);body(b);c.globalAlpha=1}
@@ -138,7 +144,7 @@ function draw(){if(!size())return;const g=S.g,t=S.t,X=S.lx*W,Y=S.ly*H,r=rad()*1.
   if(!o.ok&&o.v>0){c.lineWidth=u*.9;c.strokeStyle='#ffffff40';c.beginPath();c.arc(x,y,6.4*u,0,7);c.stroke();c.strokeStyle='#4fb8ff';c.beginPath();c.arc(x,y,6.4*u,-1.571,-1.571+6.283*o.v);c.stroke()}});
  if(p&&S.mode!=='dead'){const bl=Math.sin(t*1.1+g.lane*2)>.985?0:1;eyes(p,cl((g.d-.03)*5)*bl*(S.lit?1:S.night>5?cl(Math.sin(t*2+g.lane*2)*3+.5)*.9:.9));if(g.d>.55){const v=c.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,Math.max(W,H)*.68);v.addColorStop(0,'#0000');v.addColorStop(1,`rgba(14,150,70,${(g.d-.55)*.75})`);c.fillStyle=v;c.fillRect(0,0,W,H)}}
  if(S.mode==='dead'){c.fillStyle='#010409';c.fillRect(0,0,W,H);const e=calm?1:1-Math.pow(1-cl(S.dt/.32),3),k=lerp(.7,2.15,e)*Math.min(H,W*1.25)*(1+S.dt*.05),j=calm?0:10*Math.max(0,1-S.dt),x=W/2+Math.sin(S.dt*71)*j,y=H*.5+Math.cos(S.dt*57)*j;c.globalAlpha=calm?cl(S.dt*3):1;const gl=c.createRadialGradient(x,y,0,x,y,k*.5);gl.addColorStop(0,'#0c6a35');gl.addColorStop(1,'#0c6a3500');c.fillStyle=gl;c.fillRect(0,0,W,H);if(yell.naturalWidth)c.drawImage(yell,x-k*.375,y-k*.42,k*.75,k);c.globalAlpha=1}}
-let raf=0,last=0;function tick(now){raf=0;if(!cv.offsetParent){pause();quiet();return}const dt=Math.min(.05,(now-last)/1e3);last=now;step(dt);draw();if(S.mode!=='pause')go()}
+let raf=0,last=0;function tick(now){raf=0;if(!cv.offsetParent){big.hidden=true;pause();quiet();return}const dt=Math.min(.05,(now-last)/1e3);last=now;step(dt);draw();if(S.mode!=='pause')go()}
 function go(){if(!raf){last=performance.now();raf=requestAnimationFrame(tick)}}
 const aim=e=>{const b=cv.getBoundingClientRect(),up=e.pointerType==='mouse'?0:52;S.tx=cl((e.clientX-b.left)/b.width);S.ty=cl((e.clientY-up-b.top)/b.height)};
 cv.addEventListener('pointerdown',e=>{aim(e);try{cv.setPointerCapture(e.pointerId)}catch(x){}});cv.addEventListener('pointermove',aim);cv.addEventListener('contextmenu',e=>e.preventDefault());
