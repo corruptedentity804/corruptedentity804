@@ -362,7 +362,7 @@ function showShop(){if(!shop)return;showTop();const inn=!!acct(),w=inn?purse:nul
  $('earn').replaceChildren(...[[p.stream,'code from a live stream'+(shop.live?' (one is on now!)':'')],[p.video,'code from a video'],[p.short,'code from a Short'],[p.visit,'visit each day'],['15 to 50','survive the 804 Hotel, once a day']].map(([n,t])=>{const l=el('li');l.append(el('b','','+'+n),t);return l}));
  const put=(id,f)=>$(id).replaceChildren(...shop.items.filter(f).map(card));put('s-name',i=>/color|extra/.test(i.kind));showPacks();put('s-look',i=>i.kind==='look');put('s-pet',i=>i.kind==='pet');showPet();put('s-wake',i=>i.kind==='wake');const own=saved.p&&w&&w.mine||[];$('s-own').replaceChildren(...own.map(card));$('ownh').hidden=$('s-own').hidden=!own.length;showSpin()}
 const tookPurse=v=>{purse=v;shop.open=v.open;const me=shopName();if(me){const on=v.wear.filter(k=>shop.items.concat(v.mine||[]).some(i=>i.id===k&&/color|extra/.test(i.kind)));if(on.length)FLAIR[me]=on;else delete FLAIR[me]}if(st.look&&!v.own.includes(st.look)){st.look='';save();paint()}showShop();if(v.visit)$('csay').textContent='+'+v.visit+' points for visiting today!'};
-window.gameState=()=>({in:!!acct(),used:purse?!!purse.room:undefined});window.gameIn=async(id,pay)=>{if(!acct()){$('toplog').click();return{err:'login'}}return shopSend({a:'checkin',id,pay})};
+window.gameState=()=>({in:!!acct(),used:purse?!!purse.room:undefined,played:!!(purse&&purse.played)});window.gameIn=async(id,pay)=>{if(!acct()){$('toplog').click();return{err:'login'}}return shopSend({a:'checkin',id,pay})};
 window.gamePts=async t=>{if(!acct()){$('toplog').click();return{err:'login'}}return shopSend({a:'game',t:Math.floor(t*10)/10})};
 // Top 5: only approved nicknames. If this device has a better time than the saved one, a button sends it
 const clk=s=>(s/60|0)+':'+String(s%60|0).padStart(2,'0')+'.'+(Math.round(s*10)%10),byTime=l=>l.filter(x=>x.fast).sort((a,b)=>a.fast-b.fast);
@@ -453,7 +453,7 @@ const wheelTab=()=>{const n=Date.now(),on=n>=+at&&n<+at+72e5,me=!!saved.p;$('wta
  $('wown').hidden=!me||on;$('wown').textContent='You can open it any time. Viewers see it locked.';$('wgo').hidden=!on&&!me;$('wgo').textContent=me?'Open my wheel':'Spin for fun';$('wlive').hidden=!on||me};
 setInterval(wheelTab,2e3);
 let tab='';const showTab=()=>{wheelTab();const h=location.hash.slice(1),was=tab;tab=h==='owner'&&saved.p?'boss':/^(news|chat|shop|wheel|game|goals|join|videos|codes)$/.test(h)?h:'top';if(tab===was)return;
- if(tab==='game'&&!$('gjs')){const s=document.createElement('script');s.id='gjs';s.src='game.js?v=6';document.head.append(s)}
+ if(tab==='game'&&!$('gjs')){const s=document.createElement('script');s.id='gjs';s.src='game.js?v=7';document.head.append(s)}
  const ids={top:['top','need','count','vote','trailer'],shop:['shop','shopwait']}[tab]||[tab];document.querySelectorAll('main>section').forEach(x=>x.classList.toggle('on',ids.includes(x.id)));
  document.querySelectorAll('#nav a,#bossbtn').forEach(a=>{if(a.hash===(tab==='boss'?'#owner':'#'+tab))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  if(was==='top'){const v=$('tbox').firstChild;if(v)v.replaceWith(v.cloneNode(true))}
