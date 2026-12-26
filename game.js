@@ -37,7 +37,7 @@ const level=(g,v,s=.15)=>{if(A&&g)g.gain.setTargetAtTime(v,A.currentTime,s)};
 const sfx={fix(){tone(330,660,.16,.2,'triangle');tone(660,662,.5,.13,'sine',.1)},broke(){burst(.3,.3,3000);tone(300,70,.35,.2,'triangle')},beat(v){tone(62,38,.2,v);tone(55,34,.22,v*.7,'sine',.17)},gone(){tone(420,90,.5,.09,'triangle')},
  got(){burst(1,.6,3400);[180,233,277].forEach(f=>tone(f*2.2,f*.5,1.1,.13,'sawtooth'));tone(75,28,1.2,.6)},win(){[220,277,330,440].forEach((f,i)=>tone(f,f,.9,.12,'triangle',i*.13))}};
 const quiet=()=>{level(drone,0);level(hiss,0,.05)};
-const label=()=>{snd.textContent=save.mute?'Sound is off':'Sound is on';snd.setAttribute('aria-pressed',!save.mute);best.textContent=save.fast?'Your fastest stay: '+exact(save.fast):save.best?save.best>4?'You survived all 5 nights':'Your best: night '+save.best+' of 5':'Your best: no nights yet'};
+const label=()=>{snd.textContent=save.mute?'Sound is off':'Sound is on';snd.setAttribute('aria-pressed',!save.mute);best.textContent=save.fast?'Your fastest stay: '+exact(save.fast)+(save.out?'. You escaped Room 804!':''):save.best?save.best>4?'You survived all 5 nights':'Your best: night '+save.best+' of 5':'Your best: no nights yet'};
 snd.onclick=()=>{save.mute=save.mute?0:1;if(out)out.gain.value=save.mute?0:.8;keep();label()};
 
 // ---------- the hallway (drawn once per size) ----------
@@ -72,29 +72,31 @@ function size(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return 
 // ---------- the game ----------
 const phone=()=>W<H,rad=()=>phone()?W*.25:H*.235;
 // night 5 is the last one, so it jumps to a much harder level
-const hard=n=>n>=5?7:n;
-const total=n=>Math.min(9,3+n),hold=n=>1.1+n*.08,creep=n=>1/Math.max(2.6,7.4-n*.75);
+const hard=n=>n>5?8:n>4?7:n;
+const total=n=>Math.min(9,3+n),hold=n=>1.1+n*.08,creep=n=>n>7?1/2.3:1/Math.max(2.6,7.4-n*.75);
 function spot(){const g=S.g,L=LANES[g.lane],e=Math.pow(g.d,1.75),h=lerp(L[2],1.35,e)*H,x=lerp(L[0],g.ex,e)*W,y=lerp(L[1],.5,e)*H;return{x,y,h,w:h*.75}}
-function begin(n,fresh){n=Math.min(5,n);audio();lob=null;if(fresh||save.run===null)save.run=0;save.at=n;save.stay=1;keep();S.mode='play';S.night=n;S.t=0;S.say=0;S.dim=1;S.dimT=6+R()*5;S.brk=11;S.broke=0;S.lit=false;S.keys={};Object.assign(S.g,{on:false,d:0,wait:1.8});
- const p=SLOTS.map((s,i)=>i).sort(()=>R()-.5).slice(0,total(hard(n)));S.fx=p.map(i=>({x:SLOTS[i][0],y:SLOTS[i][1],v:0,ok:false,ph:R()*6}));over.hidden=true;level(drone,.5,.8);
- note(n===1?'Hold the light on a broken fuse to fix it':n===3?'Your flashlight is getting old':n===4?'Fixed fuses can break again now':n===5?'The last night. He is angry.':'Night '+n+'. He is faster.');hudUp();cv.focus({preventScroll:true});const r=stage.getBoundingClientRect();if(r.top<100||r.bottom>innerHeight)scrollBy({top:r.top-Math.max(108,(innerHeight-r.height)/2),behavior:'instant'});go()}
+// Room 804 is night 6: a bonus after a stay under 1:15. No check-in, no time and no points
+const roomOpen=()=>(save.fast||1e9)<75||(who804().fast||1e9)<75,roomIn=()=>{if(!busy)begin(6)};
+function begin(n,fresh){n=Math.min(6,n);audio();lob=null;S.esc=0;if(n<6){if(fresh||save.run===null)save.run=0;save.at=n;save.stay=1}keep();S.mode='play';S.night=n;S.t=0;S.say=0;S.dim=1;S.dimT=6+R()*5;S.brk=11;S.broke=0;S.lit=false;S.keys={};Object.assign(S.g,{on:false,d:0,wait:1.8});
+ const p=SLOTS.map((s,i)=>i).sort(()=>R()-.5).slice(0,n>5?10:total(hard(n)));S.fx=p.map(i=>({x:SLOTS[i][0],y:SLOTS[i][1],v:0,ok:false,ph:R()*6}));over.hidden=true;level(drone,.5,.8);
+ note(n===1?'Hold the light on a broken fuse to fix it':n===3?'Your flashlight is getting old':n===4?'Fixed fuses can break again now':n===6?'He hides his eyes in here. Listen.':n===5?'The last night. He is angry.':'Night '+n+'. He is faster.');hudUp();cv.focus({preventScroll:true});const r=stage.getBoundingClientRect();if(r.top<100||r.bottom>innerHeight)scrollBy({top:r.top-Math.max(108,(innerHeight-r.height)/2),behavior:'instant'});go()}
 const note=t=>{msg.textContent=t;S.say=4};
-const hudUp=()=>{hn.textContent='Night '+S.night+' / 5';ht.textContent=save.run===null?'':clock(save.run);hf.textContent='Fuses '+S.fx.filter(f=>f.ok).length+' / '+S.fx.length};
+const hudUp=()=>{hn.textContent=S.night>5?'Room 804':'Night '+S.night+' / 5';ht.textContent=save.run===null?'':clock(save.run);hf.textContent='Fuses '+S.fx.filter(f=>f.ok).length+' / '+S.fx.length};
 function screen(h,lines,btns){over.replaceChildren(mk('h3','',h));lines.forEach(([t,k])=>{const p=mk('p','',t);if(k)p.className=k;over.append(p)});const r=mk('div');r.className='row';btns.forEach(([t,f],i)=>{const b=mk('button','',t);b.type='button';b.className=i?'btn alt':'btn';b.onclick=f;r.append(b)});over.append(r);over.hidden=false;msg.textContent=''}
 const HINT=['turn around.','i was behind you.','you looked away.','the light does not help.','i counted your steps.','again.'];
 function caught(){S.mode='dead';save.stay=0;save.run=null;save.at=1;keep();msg.textContent='';S.dt=0;sfx.got();quiet()}
-function cleared(){S.mode='clear';S.dt=0;S.g.on=false;quiet();sfx.win();save.best=Math.max(save.best,S.night);save.at=S.night===5?1:S.night+1;S.won=0;if(S.night===5){save.stay=0;if(save.run!==null){S.won=save.run;save.due=Math.min(save.due||1e9,save.run);save.fast=Math.min(save.fast||1e9,save.run)}save.run=null}keep();label()}
+function cleared(){S.mode='clear';S.dt=0;S.g.on=false;quiet();sfx.win();save.best=Math.min(5,Math.max(save.best,S.night));save.at=S.night>4?1:S.night+1;S.won=0;if(S.night===5){save.stay=0;if(save.run!==null){S.won=save.run;save.due=Math.min(save.due||1e9,save.run);save.fast=Math.min(save.fast||1e9,save.run)}save.run=null}keep();label()}
 // the front desk: every new stay starts here. gameState and gameIn come from index.html
 let lob=null;const today=()=>new Date().toDateString(),who804=()=>window.gameState?window.gameState():{};
 function desk(h,lines,first,say){lob=s=>desk(h,lines,first,s);const w=who804(),out=!w.in&&save.guest===today(),f=first&&first(w);
- screen(h,[...lines,...(say?[[say]]:[])],[...(f?[f]:[]),[out?'Log in to check in again':w.in&&w.used===undefined?'Check in':w.in&&w.used?'Check in for '+FEE+' points':'Check in for free',e=>checkIn(e.currentTarget)]])}
+ screen(h,[...lines,...(say?[[say]]:[])],[...(f?[f]:[]),[out?'Log in to check in again':w.in&&w.used===undefined?'Check in':w.in&&w.used?'Check in for '+FEE+' points':'Check in for free',e=>checkIn(e.currentTarget)],...(roomOpen()&&!(f&&f[1]===roomIn)?[['Open Room 804',roomIn]]:[])])}
 window.gameLobby=()=>{if(lob&&!busy&&!over.hidden)lob()};
 async function checkIn(b){if(busy)return;audio();const w=who804();
  if(!w.in){if(save.guest===today()){window.gameIn?.();return}save.guest=today();begin(1,true);return}
  busy=true;b.textContent='Checking in...';if(!save.pend)save.pend=Date.now();keep();let t='';
  try{const v=await window.gameIn(save.pend,w.used===true);if(v&&!v.err)save.pend=0;else t=v&&v.err==='fee'?'You used your free check-in today. Another one costs '+FEE+' points.':v&&v.err==='poor'?'You need '+FEE+' points to check in again today. Your next free check-in is tomorrow.':'That didn\'t work. Try again in a minute.'}catch(e){t='That didn\'t send. Check your internet and try again.'}
  busy=false;keep();if(!t){begin(1,true);if(!cv.offsetParent)pause()}else if(lob)lob(t)}
-function won(say){desk('You survived',[[S.won?'All 5 nights in '+exact(S.won):'All 5 nights. The lights are back on.'],[say||'804: you fixed the lights. i liked the dark.','q']],save.due?w=>[w.in&&w.played?'Save my time':'Get my '+prize(save.due)+' points',claim]:null)}
+function won(say){desk('You survived',[[S.won?'All 5 nights in '+exact(S.won):'All 5 nights. The lights are back on.'],[say||(S.won&&S.won<75?'804: you were fast. room 804 is open now.':'804: you fixed the lights. i liked the dark.'),'q']],save.due?w=>[w.in&&w.played?'Save my time':'Get my '+prize(save.due)+' points',claim]:null)}
 let busy=false;async function claim(){if(busy||!window.gamePts)return;busy=true;const b=over.querySelector('.btn');b.textContent='Saving...';let t='';try{const v=await window.gamePts(save.due);if(v&&v.got){t='+'+v.got+' points! Spend them in 804\'s shop.';save.due=0}else if(v&&v.err==='played'){t='Your best time is saved! You already got your points today.';save.due=0}else if(v&&v.err==='bad'){t='That run didn\'t count.';save.due=0}else t=v&&v.err==='login'?'Log in, then tap the button again.':'That didn\'t work. Try again in a minute.'}catch(e){t='That didn\'t send. Check your internet and try again.'}busy=false;keep();won(t)}
 function home(){S.mode='idle';hn.textContent=hf.textContent=ht.textContent='';if(save.due){S.won=save.due;won('This win isn\'t saved yet.');return}if(save.stay){screen('Welcome back',[['Your room is still yours. 804 kept it warm.']],[['Go to night '+save.at,()=>begin(save.at)]]);return}desk('804 Hotel',[['5 nights. No power. One guest who never checks out.'],['Has creepy sounds and a jump scare.','q']])}
 function pause(){if(S.mode!=='play')return;keep();S.mode='pause';quiet();screen('Paused',[['He waits too.','q']],[['Keep playing',()=>{audio();S.mode='play';over.hidden=true;level(drone,.5,.8);cv.focus({preventScroll:true});go()}]])}
@@ -113,27 +115,28 @@ function step(dt){S.t+=dt;const n=hard(S.night),g=S.g;
   let near=null,nd=r*.6;S.fx.forEach(o=>{if(!o.ok){const e=Math.hypot(X-o.x*W,Y-o.y*H);if(e<nd){nd=e;near=o}}});
   S.fx.forEach(o=>{if(o.ok)return;if(o===near&&S.dim>.55){o.v+=dt/hold(n);if(o.v>=1){o.ok=true;o.v=1;sfx.fix();hudUp()}}else o.v=Math.max(0,o.v-dt*.12)});
   if(S.fx.every(o=>o.ok)){cleared();return}
-  if(n>=4&&S.broke<Math.min(3,n-3)){S.brk-=dt;if(S.brk<0){S.brk=10+R()*5;const k=S.fx.filter(o=>o.ok);if(k.length){const o=k[R()*k.length|0];o.ok=false;o.v=0;S.broke++;sfx.broke();note('He broke a fuse!');hudUp()}}}
+  if(n>=4&&S.broke<(n>7?5:Math.min(3,n-3))){S.brk-=dt;if(S.brk<0){S.brk=n>7?7+R()*4:10+R()*5;const k=S.fx.filter(o=>o.ok);if(k.length){const o=k[R()*k.length|0];o.ok=false;o.v=0;S.broke++;sfx.broke();note('He broke a fuse!');hudUp()}}}
   if(S.say>0&&(S.say-=dt)<=0)msg.textContent='';
- }else if(S.mode==='dead'){const was=S.dt;S.dt+=dt;if(was<1.7&&S.dt>=1.7)desk('804 got you',[['Your stay is over. Night '+S.night+', '+S.fx.filter(f=>f.ok).length+' of '+S.fx.length+' fuses fixed'],['804: '+HINT[R()*HINT.length|0],'q']])}
- else if(S.mode==='clear'){const was=S.dt;S.dt+=dt;if(was<1.8&&S.dt>=1.8){const k=S.night;if(k===5){won();return}screen('Night '+k+' done',[['The lights are on. For now.'],[k===2?'804: your flashlight is getting old.':k===3?'804: i can break things too.':'804: again.','q']],[['Start night '+(k+1),()=>begin(k+1)]])}}}
+ }else if(S.mode==='dead'){const was=S.dt;S.dt+=dt;if(was<1.7&&S.dt>=1.7&&S.night>5)desk(S.esc?'You escaped Room 804':'Room 804 got you',S.esc?[['Every fuse is fixed, and you got out.'],['804: you were supposed to stay.','q']]:[[S.fx.filter(f=>f.ok).length+' of '+S.fx.length+' fuses fixed'],['804: '+HINT[R()*HINT.length|0],'q']],()=>['Try Room 804 again',roomIn]);else if(was<1.7&&S.dt>=1.7)desk('804 got you',[['Your stay is over. Night '+S.night+', '+S.fx.filter(f=>f.ok).length+' of '+S.fx.length+' fuses fixed'],['804: '+HINT[R()*HINT.length|0],'q']])}
+ else if(S.mode==='clear'){const was=S.dt;S.dt+=dt;if(was<1.8&&S.dt>=1.8){const k=S.night;if(k===5){won();return}if(k>5){S.mode='dead';S.dt=0;S.esc=1;save.out=1;keep();label();sfx.got();return}screen('Night '+k+' done',[['The lights are on. For now.'],[k===2?'804: your flashlight is getting old.':k===3?'804: i can break things too.':'804: again.','q']],[['Start night '+(k+1),()=>begin(k+1)]])}}}
 function eyes(p,a){const k=p.h/1100,X=v=>p.x+(v-413)*k,Y=v=>p.y+(v-410)*k;c.save();c.globalCompositeOperation='lighter';c.globalAlpha=a;
  [[333,400],[492,400]].forEach(([ex,ey])=>{const r=130*k+3,g=c.createRadialGradient(X(ex),Y(ey),0,X(ex),Y(ey),r);g.addColorStop(0,'#2bff7a88');g.addColorStop(1,'#2bff7a00');c.fillStyle=g;c.fillRect(X(ex)-r,Y(ey)-r,r*2,r*2)});
  c.globalCompositeOperation='source-over';c.fillStyle='#3dff80';[[280,368,386,379,374,424,291,429],[440,380,545,369,534,430,451,424]].forEach(e=>{c.beginPath();for(let i=0;i<8;i+=2)c.lineTo(X(e[i]),Y(e[i+1]));c.fill()});c.restore()}
 function hole(x,y,r,a){const g=d.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(0,0,0,${a})`);g.addColorStop(.45,`rgba(0,0,0,${a*.86})`);g.addColorStop(.8,`rgba(0,0,0,${a*.25})`);g.addColorStop(1,'rgba(0,0,0,0)');d.fillStyle=g;d.fillRect(x-r,y-r,r*2,r*2)}
+const LC={lice:'70,190,255',lred:'255,50,80',lgreen:'50,255,120'};
 function draw(){if(!size())return;const g=S.g,t=S.t,X=S.lx*W,Y=S.ly*H,r=rad()*1.45,u=Math.min(W,H*1.2)/100;c.setTransform(q,0,0,q,0,0);d.setTransform(q,0,0,q,0,0);
- const on=S.mode==='clear'?cl((S.dt-.25)*1.6):0,p=g.on?spot():null;c.globalAlpha=1;c.drawImage(room,0,0,W,H);
+ const on=S.mode==='clear'?cl((S.dt-.25)*1.6):0,p=g.on?spot():null;c.globalAlpha=1;c.drawImage(room,0,0,W,H);if(S.night>5&&S.mode!=='idle'){c.fillStyle='#00ff6a26';c.fillRect(0,0,W,H)}const lc=LC[who804().light],lt=lc||'190,220,255';
  S.fx.forEach(o=>{const x=o.x*W,y=o.y*H,w=5.2*u,h=7*u;c.fillStyle='#0a0f22';c.fillRect(x-w/2-2,y-h/2-2,w+4,h+4);c.fillStyle=o.ok?'#9fc4ff':'#7c8cb8';c.fillRect(x-w/2,y-h/2,w,h);c.fillStyle=o.ok?'#e9f4ff':'#1a2140';c.fillRect(x-w*.3,y-h*.32,w*.6,h*.34);c.fillStyle=o.ok?'#1fa2ff':'#be1432';c.beginPath();c.arc(x,y+h*.26,u*.75,0,7);c.fill()});
  const body=(b)=>who.naturalWidth&&c.drawImage(who,b.x-b.w/2,b.y-b.h*.373,b.w,b.h);if(p)body(p);if(S.mode==='clear'&&S.dt<2.6){const b={x:W/2,y:H*.485,h:H*.2,w:H*.15};c.globalAlpha=cl((2.6-S.dt)*2);body(b);c.globalAlpha=1}
  // darkness with holes where there is light
  d.globalCompositeOperation='source-over';d.clearRect(0,0,W,H);d.fillStyle=`rgba(1,3,11,${lerp(.978,.3,on)})`;d.fillRect(0,0,W,H);d.globalCompositeOperation='destination-out';
  if(S.mode!=='idle'&&S.mode!=='dead')hole(X,Y,r,.97*S.dim);if(S.mode==='idle')hole(W*(.5+.27*Math.sin(t*.5)),H*(.47+.1*Math.sin(t*.83)),r,.75);
  S.fx.forEach(o=>o.ok&&hole(o.x*W,o.y*H,9*u,.62));c.drawImage(dk,0,0,W,H);
- if(S.mode==='play'||S.mode==='pause'){const l=c.createRadialGradient(X,Y,0,X,Y,r*.8);l.addColorStop(0,`rgba(190,220,255,${.24*S.dim})`);l.addColorStop(1,'rgba(190,220,255,0)');c.fillStyle=l;c.fillRect(X-r,Y-r,r*2,r*2);
-  c.fillStyle='#dbeaff';for(let i=0;i<14;i++){const a=i*2.4+t*.13*(1+i%3),k=r*.62*((i*37%100)/100),x=X+Math.cos(a)*k,y=Y+Math.sin(a*1.3)*k;c.globalAlpha=.28*S.dim*(1-k/(r*.7));c.fillRect(x,y,1.8,1.8)}c.globalAlpha=1}
+ if(S.mode==='play'||S.mode==='pause'){const l=c.createRadialGradient(X,Y,0,X,Y,r*.8);l.addColorStop(0,`rgba(${lt},${(lc?.36:.24)*S.dim})`);l.addColorStop(1,`rgba(${lt},0)`);c.fillStyle=l;c.fillRect(X-r,Y-r,r*2,r*2);
+  c.fillStyle=lc?`rgb(${lc})`:'#dbeaff';for(let i=0;i<14;i++){const a=i*2.4+t*.13*(1+i%3),k=r*.62*((i*37%100)/100),x=X+Math.cos(a)*k,y=Y+Math.sin(a*1.3)*k;c.globalAlpha=.28*S.dim*(1-k/(r*.7));c.fillRect(x,y,1.8,1.8)}c.globalAlpha=1}
  S.fx.forEach(o=>{const x=o.x*W,y=o.y*H;if(!o.ok&&S.mode==='play'){const s=Math.sin(t*1.7+o.ph);if(s>.55){c.globalAlpha=(s-.55)*1.5;c.fillStyle='#ff5470';c.beginPath();c.arc(x,y+1.8*u,u*.55,0,7);c.fill();c.globalAlpha=1}}
   if(!o.ok&&o.v>0){c.lineWidth=u*.9;c.strokeStyle='#ffffff40';c.beginPath();c.arc(x,y,6.4*u,0,7);c.stroke();c.strokeStyle='#4fb8ff';c.beginPath();c.arc(x,y,6.4*u,-1.571,-1.571+6.283*o.v);c.stroke()}});
- if(p&&S.mode!=='dead'){const bl=Math.sin(t*1.1+g.lane*2)>.985?0:1;eyes(p,cl((g.d-.03)*5)*bl*(S.lit?1:.9));if(g.d>.55){const v=c.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,Math.max(W,H)*.68);v.addColorStop(0,'#0000');v.addColorStop(1,`rgba(14,150,70,${(g.d-.55)*.75})`);c.fillStyle=v;c.fillRect(0,0,W,H)}}
+ if(p&&S.mode!=='dead'){const bl=Math.sin(t*1.1+g.lane*2)>.985?0:1;eyes(p,cl((g.d-.03)*5)*bl*(S.lit?1:S.night>5?cl(Math.sin(t*2+g.lane*2)*3+.5)*.9:.9));if(g.d>.55){const v=c.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,Math.max(W,H)*.68);v.addColorStop(0,'#0000');v.addColorStop(1,`rgba(14,150,70,${(g.d-.55)*.75})`);c.fillStyle=v;c.fillRect(0,0,W,H)}}
  if(S.mode==='dead'){c.fillStyle='#010409';c.fillRect(0,0,W,H);const e=calm?1:1-Math.pow(1-cl(S.dt/.32),3),k=lerp(.7,2.15,e)*Math.min(H,W*1.25)*(1+S.dt*.05),j=calm?0:10*Math.max(0,1-S.dt),x=W/2+Math.sin(S.dt*71)*j,y=H*.5+Math.cos(S.dt*57)*j;c.globalAlpha=calm?cl(S.dt*3):1;const gl=c.createRadialGradient(x,y,0,x,y,k*.5);gl.addColorStop(0,'#0c6a35');gl.addColorStop(1,'#0c6a3500');c.fillStyle=gl;c.fillRect(0,0,W,H);if(yell.naturalWidth)c.drawImage(yell,x-k*.375,y-k*.42,k*.75,k);c.globalAlpha=1}}
 let raf=0,last=0;function tick(now){raf=0;if(!cv.offsetParent){pause();quiet();return}const dt=Math.min(.05,(now-last)/1e3);last=now;step(dt);draw();if(S.mode!=='pause')go()}
 function go(){if(!raf){last=performance.now();raf=requestAnimationFrame(tick)}}
