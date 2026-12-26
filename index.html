@@ -453,7 +453,7 @@ const wheelTab=()=>{const n=Date.now(),on=n>=+at&&n<+at+72e5,me=!!saved.p;$('wta
  $('wown').hidden=!me||on;$('wown').textContent='You can open it any time. Viewers see it locked.';$('wgo').hidden=!on&&!me;$('wgo').textContent=me?'Open my wheel':'Spin for fun';$('wlive').hidden=!on||me};
 setInterval(wheelTab,2e3);
 let tab='';const showTab=()=>{wheelTab();const h=location.hash.slice(1),was=tab;tab=h==='owner'&&saved.p?'boss':/^(news|chat|shop|wheel|game|goals|join|videos|codes)$/.test(h)?h:'top';if(tab===was)return;
- if(tab==='game'&&!$('gjs')){const s=document.createElement('script');s.id='gjs';s.src='game.js?v=8';document.head.append(s)}
+ if(tab==='game'&&!$('gjs')){const s=document.createElement('script');s.id='gjs';s.src='game.js?v=9';document.head.append(s)}
  const ids={top:['top','need','count','vote','trailer'],shop:['shop','shopwait']}[tab]||[tab];document.querySelectorAll('main>section').forEach(x=>x.classList.toggle('on',ids.includes(x.id)));
  document.querySelectorAll('#nav a,#bossbtn').forEach(a=>{if(a.hash===(tab==='boss'?'#owner':'#'+tab))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  if(was==='top'){const v=$('tbox').firstChild;if(v)v.replaceWith(v.cloneNode(true))}
