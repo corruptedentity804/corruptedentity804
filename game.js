@@ -18,7 +18,7 @@ hud.append(hn,hf);stage.append(cv,hud,msg,over);snd.type='button';snd.className=
 const c=cv.getContext('2d'),dk=mk('canvas'),d=dk.getContext('2d'),room=mk('canvas');
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,R=Math.random,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
 const im=s=>{const i=new Image();i.src=s;return i},who=im('img/804.webp'),yell=im('img/804-out.webp');
-let W=0,H=0,q=1,save={best:0,at:1,mute:0};try{Object.assign(save,JSON.parse(localStorage.getItem('ce804-game'))||{})}catch(e){}
+let W=0,H=0,q=1,save={best:0,at:1,mute:0};try{Object.assign(save,JSON.parse(localStorage.getItem('ce804-game'))||{})}catch(e){}save.best=Math.min(5,save.best);save.at=Math.min(5,save.at);
 const keep=()=>{try{localStorage.setItem('ce804-game',JSON.stringify(save))}catch(e){}};
 const S={mode:'idle',night:1,t:0,lx:.5,ly:.5,tx:.5,ty:.5,fx:[],g:{on:false,d:0,lane:0,ex:.5,wait:3},dim:1,dimT:9,brk:14,beat:0,lit:false,dt:0,say:0,keys:{}};
 
@@ -34,7 +34,7 @@ const level=(g,v,s=.15)=>{if(A&&g)g.gain.setTargetAtTime(v,A.currentTime,s)};
 const sfx={fix(){tone(330,660,.16,.2,'triangle');tone(660,662,.5,.13,'sine',.1)},broke(){burst(.3,.3,3000);tone(300,70,.35,.2,'triangle')},beat(v){tone(62,38,.2,v);tone(55,34,.22,v*.7,'sine',.17)},gone(){tone(420,90,.5,.09,'triangle')},
  got(){burst(1,.6,3400);[180,233,277].forEach(f=>tone(f*2.2,f*.5,1.1,.13,'sawtooth'));tone(75,28,1.2,.6)},win(){[220,277,330,440].forEach((f,i)=>tone(f,f,.9,.12,'triangle',i*.13))}};
 const quiet=()=>{level(drone,0);level(hiss,0,.05)};
-const label=()=>{snd.textContent=save.mute?'Sound is off':'Sound is on';snd.setAttribute('aria-pressed',!save.mute);best.textContent=save.best?'Your best: night '+save.best:'Your best: no nights yet'};
+const label=()=>{snd.textContent=save.mute?'Sound is off':'Sound is on';snd.setAttribute('aria-pressed',!save.mute);best.textContent=save.best?save.best>4?'You survived all 5 nights':'Your best: night '+save.best+' of 5':'Your best: no nights yet'};
 snd.onclick=()=>{save.mute=save.mute?0:1;if(out)out.gain.value=save.mute?0:.8;keep();label()};
 
 // ---------- the hallway (drawn once per size) ----------
@@ -64,20 +64,22 @@ function size(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return 
 
 // ---------- the game ----------
 const phone=()=>W<H,rad=()=>phone()?W*.25:H*.235;
+// night 5 is the last one, so it jumps to a much harder level
+const hard=n=>n>=5?7:n;
 const total=n=>Math.min(9,3+n),hold=n=>Math.min(2.3,1.5+n*.12),creep=n=>1/Math.max(2.6,7.4-n*.75);
 function spot(){const g=S.g,L=LANES[g.lane],e=Math.pow(g.d,1.75),h=lerp(L[2],1.35,e)*H,x=lerp(L[0],g.ex,e)*W,y=lerp(L[1],.5,e)*H;return{x,y,h,w:h*.75}}
-function begin(n){audio();S.mode='play';S.night=n;S.t=0;S.say=0;S.dim=1;S.dimT=6+R()*5;S.brk=11;S.broke=0;S.lit=false;S.keys={};Object.assign(S.g,{on:false,d:0,wait:1.8});
- const p=SLOTS.map((s,i)=>i).sort(()=>R()-.5).slice(0,total(n));S.fx=p.map(i=>({x:SLOTS[i][0],y:SLOTS[i][1],v:0,ok:false,ph:R()*6}));over.hidden=true;level(drone,.5,.8);
- note(n===1?'Hold the light on a broken fuse to fix it':n===3?'Your flashlight is getting old':n===4?'Fixed fuses can break again now':'Night '+n+'. He is faster.');hudUp();cv.focus({preventScroll:true});const r=stage.getBoundingClientRect();if(r.top<100||r.bottom>innerHeight)scrollBy({top:r.top-Math.max(108,(innerHeight-r.height)/2),behavior:'instant'});go()}
+function begin(n){n=Math.min(5,n);audio();S.mode='play';S.night=n;S.t=0;S.say=0;S.dim=1;S.dimT=6+R()*5;S.brk=11;S.broke=0;S.lit=false;S.keys={};Object.assign(S.g,{on:false,d:0,wait:1.8});
+ const p=SLOTS.map((s,i)=>i).sort(()=>R()-.5).slice(0,total(hard(n)));S.fx=p.map(i=>({x:SLOTS[i][0],y:SLOTS[i][1],v:0,ok:false,ph:R()*6}));over.hidden=true;level(drone,.5,.8);
+ note(n===1?'Hold the light on a broken fuse to fix it':n===3?'Your flashlight is getting old':n===4?'Fixed fuses can break again now':n===5?'The last night. He is angry.':'Night '+n+'. He is faster.');hudUp();cv.focus({preventScroll:true});const r=stage.getBoundingClientRect();if(r.top<100||r.bottom>innerHeight)scrollBy({top:r.top-Math.max(108,(innerHeight-r.height)/2),behavior:'instant'});go()}
 const note=t=>{msg.textContent=t;S.say=4};
-const hudUp=()=>{hn.textContent='Night '+S.night;hf.textContent='Fuses '+S.fx.filter(f=>f.ok).length+' / '+S.fx.length};
+const hudUp=()=>{hn.textContent='Night '+S.night+' / 5';hf.textContent='Fuses '+S.fx.filter(f=>f.ok).length+' / '+S.fx.length};
 function screen(h,lines,btns){over.replaceChildren(mk('h3','',h));lines.forEach(([t,k])=>{const p=mk('p','',t);if(k)p.className=k;over.append(p)});const r=mk('div');r.className='row';btns.forEach(([t,f],i)=>{const b=mk('button','',t);b.type='button';b.className=i?'btn alt':'btn';b.onclick=f;r.append(b)});over.append(r);over.hidden=false;msg.textContent=''}
 const HINT=['turn around.','i was behind you.','you looked away.','the light does not help.','i counted your steps.','again.'];
 function caught(){S.mode='dead';msg.textContent='';S.dt=0;sfx.got();quiet()}
-function cleared(){S.mode='clear';S.dt=0;S.g.on=false;quiet();sfx.win();save.best=Math.max(save.best,S.night);save.at=S.night+1;keep();label()}
+function cleared(){S.mode='clear';S.dt=0;S.g.on=false;quiet();sfx.win();save.best=Math.max(save.best,S.night);save.at=Math.min(5,S.night+1);keep();label()}
 function home(){S.mode='idle';hn.textContent=hf.textContent='';const n=save.at>1?save.at:1;screen('Lights Out',[['The power is out, and 804 is in here with you.'],['Has creepy sounds and a jump scare.','q']],n>1?[['Start night '+n,()=>begin(n)],['Back to night 1',()=>begin(1)]]:[['Start night 1',()=>begin(1)]])}
 function pause(){if(S.mode!=='play')return;S.mode='pause';quiet();screen('Paused',[['He waits too.','q']],[['Keep playing',()=>{audio();S.mode='play';over.hidden=true;level(drone,.5,.8);cv.focus({preventScroll:true});go()}]])}
-function step(dt){S.t+=dt;const n=S.night,g=S.g;
+function step(dt){S.t+=dt;const n=hard(S.night),g=S.g;
  if(S.mode==='play'){
   const K=S.keys,v=.75*dt;S.tx=cl(S.tx+((K.ArrowRight?1:0)-(K.ArrowLeft?1:0))*v*H/W*1.3);S.ty=cl(S.ty+((K.ArrowDown?1:0)-(K.ArrowUp?1:0))*v*1.2);
   const f=1-Math.exp(-dt*16);S.lx+=(S.tx-S.lx)*f;S.ly+=(S.ty-S.ly)*f;const X=S.lx*W,Y=S.ly*H,r=rad();
@@ -94,7 +96,7 @@ function step(dt){S.t+=dt;const n=S.night,g=S.g;
   if(n>=4&&S.broke<Math.min(3,n-3)){S.brk-=dt;if(S.brk<0){S.brk=10+R()*5;const k=S.fx.filter(o=>o.ok);if(k.length){const o=k[R()*k.length|0];o.ok=false;o.v=0;S.broke++;sfx.broke();note('He broke a fuse!');hudUp()}}}
   if(S.say>0&&(S.say-=dt)<=0)msg.textContent='';
  }else if(S.mode==='dead'){const was=S.dt;S.dt+=dt;if(was<1.7&&S.dt>=1.7)screen('804 got you',[['Night '+S.night+', '+S.fx.filter(f=>f.ok).length+' of '+S.fx.length+' fuses fixed'],['804: '+HINT[R()*HINT.length|0],'q']],[['Try again',()=>begin(S.night)],...(S.night>1?[['Back to night 1',()=>begin(1)]]:[])])}
- else if(S.mode==='clear'){const was=S.dt;S.dt+=dt;if(was<1.8&&S.dt>=1.8){const k=S.night;screen(k===5?'You survived':'Night '+k+' done',k===5?[['5 nights. The lights are back on.'],['804: you fixed the lights. i liked the dark.','q']]:k>5?[['He should have got you by now.'],['How many nights can you last?','q']]:[['The lights are on. For now.'],[k===2?'804: your flashlight is getting old.':k===3?'804: i can break things too.':'804: again.','q']],[['Start night '+(k+1),()=>begin(k+1)]])}}}
+ else if(S.mode==='clear'){const was=S.dt;S.dt+=dt;if(was<1.8&&S.dt>=1.8){const k=S.night;screen(k===5?'You survived':'Night '+k+' done',k===5?[['All 5 nights. The lights are back on.'],['804: you fixed the lights. i liked the dark.','q']]:[['The lights are on. For now.'],[k===2?'804: your flashlight is getting old.':k===3?'804: i can break things too.':'804: again.','q']],k===5?[['Play again',()=>begin(1)],['Night 5 again',()=>begin(5)]]:[['Start night '+(k+1),()=>begin(k+1)]])}}}
 function eyes(p,a){const k=p.h/1100,X=v=>p.x+(v-413)*k,Y=v=>p.y+(v-410)*k;c.save();c.globalCompositeOperation='lighter';c.globalAlpha=a;
  [[333,400],[492,400]].forEach(([ex,ey])=>{const r=130*k+3,g=c.createRadialGradient(X(ex),Y(ey),0,X(ex),Y(ey),r);g.addColorStop(0,'#2bff7a88');g.addColorStop(1,'#2bff7a00');c.fillStyle=g;c.fillRect(X(ex)-r,Y(ey)-r,r*2,r*2)});
  c.globalCompositeOperation='source-over';c.fillStyle='#3dff80';[[280,368,386,379,374,424,291,429],[440,380,545,369,534,430,451,424]].forEach(e=>{c.beginPath();for(let i=0;i<8;i+=2)c.lineTo(X(e[i]),Y(e[i+1]));c.fill()});c.restore()}

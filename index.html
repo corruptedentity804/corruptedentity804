@@ -161,7 +161,7 @@ body:has(#live:not([hidden])) #awake p{top:max(11vh,198px)}#live i{width:18px;he
 <section id="shopwait"><div class="in"><h2>804's shop</h2><p>Opening the shop... If nothing shows up, refresh the page.</p></div></section>
 <section id="wheel"><div class="in"><div id="wart" aria-hidden="true"><i></i><img src="img/804-xmas.svg" width="825" height="1100" alt="" loading="lazy"><b id="wtag"></b></div><div><h2>Giveaway wheel</h2><p id="wsay"></p><p id="wown" hidden></p><div class="row"><a class="btn" id="wgo" href="wheel.html" hidden></a><a class="btn alt" id="wlive" href="https://www.youtube.com/@CorruptedEntity804/live" target="_blank" rel="noopener" hidden>Watch my stream</a></div></div></div></section>
 
-<section id="game"><div class="in"><h2>Lights Out</h2><p>Get the power back on before 804 gets to you. How many nights can you last?</p><ul><li>Move your flashlight with your finger or mouse.</li><li>Hold the light on every broken fuse to fix it.</li><li>Green eyes? Shine the light on 804 to push him back.</li></ul><div id="gbox"></div></div></section>
+<section id="game"><div class="in"><h2>Lights Out</h2><p>Get the power back on before 804 gets to you. Can you survive all 5 nights?</p><ul><li>Move your flashlight with your finger or mouse.</li><li>Hold the light on every broken fuse to fix it.</li><li>Green eyes? Shine the light on 804 to push him back.</li></ul><div id="gbox"></div></div></section>
 <section id="goals"><div class="in"><h2><span id="togo"></span></h2><p>Every goal unlocks a new giveaway. The channel had <b id="subs"></b> subscribers on December 22, 2026.</p><div id="bars"></div><div id="money"><h3>Get monetized: every prize again</h3><div id="mbars"></div></div></div></section>
 
 <section id="join"><div class="in"><h2>Get in my videos</h2><p id="nstate">I'm not looking for players right now. Sign up and I'll have your name for next time.</p>
@@ -443,7 +443,7 @@ const wheelTab=()=>{const n=Date.now(),on=n>=+at&&n<+at+72e5,me=!!saved.p;$('wta
  $('wown').hidden=!me||on;$('wown').textContent='You can open it any time. Viewers see it locked.';$('wgo').hidden=!on&&!me;$('wgo').textContent=me?'Open my wheel':'Spin for fun';$('wlive').hidden=!on||me};
 setInterval(wheelTab,2e3);
 let tab='';const showTab=()=>{wheelTab();const h=location.hash.slice(1),was=tab;tab=h==='owner'&&saved.p?'boss':/^(news|chat|shop|wheel|game|goals|join|videos|codes)$/.test(h)?h:'top';if(tab===was)return;
- if(tab==='game'&&!$('gjs')){const s=document.createElement('script');s.id='gjs';s.src='game.js?v=1';document.head.append(s)}
+ if(tab==='game'&&!$('gjs')){const s=document.createElement('script');s.id='gjs';s.src='game.js?v=2';document.head.append(s)}
  const ids={top:['top','need','count','vote','trailer'],shop:['shop','shopwait']}[tab]||[tab];document.querySelectorAll('main>section').forEach(x=>x.classList.toggle('on',ids.includes(x.id)));
  document.querySelectorAll('#nav a,#bossbtn').forEach(a=>{if(a.hash===(tab==='boss'?'#owner':'#'+tab))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  if(was==='top'){const v=$('tbox').firstChild;if(v)v.replaceWith(v.cloneNode(true))}
