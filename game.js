@@ -20,7 +20,7 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,R=Math.random,c
 const im=s=>{const i=new Image();i.src=s;return i},who=im('img/804.webp'),yell=im('img/804-out.webp');
 let W=0,H=0,q=1,save={best:0,at:1,mute:0};try{Object.assign(save,JSON.parse(localStorage.getItem('ce804-game'))||{})}catch(e){}save.best=Math.min(5,save.best);save.at=Math.min(5,save.at);
 // run: seconds played since night 1, or null when this isn't a run for points. due: a finished time that still has to be turned into points
-if(typeof save.run!=='number')save.run=null;const clock=t=>(t/60|0)+':'+String(t%60|0).padStart(2,'0'),exact=t=>clock(t)+'.'+(t*10%10|0),prize=t=>t<90?40:t<=300?25:15;
+if(typeof save.run!=='number')save.run=null;const clock=t=>(t/60|0)+':'+String(t%60|0).padStart(2,'0'),exact=t=>clock(t)+'.'+(t*10%10|0),prize=t=>t<90?50:t<=300?25:15;
 const keep=()=>{try{localStorage.setItem('ce804-game',JSON.stringify(save))}catch(e){}};
 const S={mode:'idle',night:1,t:0,lx:.5,ly:.5,tx:.5,ty:.5,fx:[],g:{on:false,d:0,lane:0,ex:.5,wait:3},dim:1,dimT:9,brk:14,beat:0,lit:false,dt:0,say:0,keys:{}};
 
