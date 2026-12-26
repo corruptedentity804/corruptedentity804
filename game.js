@@ -20,7 +20,7 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,R=Math.random,c
 const im=s=>{const i=new Image();i.src=s;return i},who=im('img/804.webp'),yell=im('img/804-out.webp');
 let W=0,H=0,q=1,save={best:0,at:1,mute:0};try{Object.assign(save,JSON.parse(localStorage.getItem('ce804-game'))||{})}catch(e){}save.best=Math.min(5,save.best);save.at=Math.min(5,save.at);
 // run: seconds played since night 1, or null when this isn't a run for points. due: a finished time that still has to be turned into points
-if(typeof save.run!=='number')save.run=null;const clock=t=>(t/60|0)+':'+String(t%60|0).padStart(2,'0'),prize=t=>t<90?40:t<=300?25:15;
+if(typeof save.run!=='number')save.run=null;const clock=t=>(t/60|0)+':'+String(t%60|0).padStart(2,'0'),exact=t=>clock(t)+'.'+(t*10%10|0),prize=t=>t<90?40:t<=300?25:15;
 const keep=()=>{try{localStorage.setItem('ce804-game',JSON.stringify(save))}catch(e){}};
 const S={mode:'idle',night:1,t:0,lx:.5,ly:.5,tx:.5,ty:.5,fx:[],g:{on:false,d:0,lane:0,ex:.5,wait:3},dim:1,dimT:9,brk:14,beat:0,lit:false,dt:0,say:0,keys:{}};
 
@@ -36,7 +36,7 @@ const level=(g,v,s=.15)=>{if(A&&g)g.gain.setTargetAtTime(v,A.currentTime,s)};
 const sfx={fix(){tone(330,660,.16,.2,'triangle');tone(660,662,.5,.13,'sine',.1)},broke(){burst(.3,.3,3000);tone(300,70,.35,.2,'triangle')},beat(v){tone(62,38,.2,v);tone(55,34,.22,v*.7,'sine',.17)},gone(){tone(420,90,.5,.09,'triangle')},
  got(){burst(1,.6,3400);[180,233,277].forEach(f=>tone(f*2.2,f*.5,1.1,.13,'sawtooth'));tone(75,28,1.2,.6)},win(){[220,277,330,440].forEach((f,i)=>tone(f,f,.9,.12,'triangle',i*.13))}};
 const quiet=()=>{level(drone,0);level(hiss,0,.05)};
-const label=()=>{snd.textContent=save.mute?'Sound is off':'Sound is on';snd.setAttribute('aria-pressed',!save.mute);best.textContent=save.fast?'Your fastest run: '+clock(save.fast):save.best?save.best>4?'You survived all 5 nights':'Your best: night '+save.best+' of 5':'Your best: no nights yet'};
+const label=()=>{snd.textContent=save.mute?'Sound is off':'Sound is on';snd.setAttribute('aria-pressed',!save.mute);best.textContent=save.fast?'Your fastest run: '+exact(save.fast):save.best?save.best>4?'You survived all 5 nights':'Your best: night '+save.best+' of 5':'Your best: no nights yet'};
 snd.onclick=()=>{save.mute=save.mute?0:1;if(out)out.gain.value=save.mute?0:.8;keep();label()};
 
 // ---------- the hallway (drawn once per size) ----------
@@ -79,8 +79,8 @@ function screen(h,lines,btns){over.replaceChildren(mk('h3','',h));lines.forEach(
 const HINT=['turn around.','i was behind you.','you looked away.','the light does not help.','i counted your steps.','again.'];
 function caught(){S.mode='dead';keep();msg.textContent='';S.dt=0;sfx.got();quiet()}
 function cleared(){S.mode='clear';S.dt=0;S.g.on=false;quiet();sfx.win();save.best=Math.max(save.best,S.night);save.at=S.night===5?1:S.night+1;S.won=0;if(S.night===5){if(save.run!==null){S.won=save.run;save.due=Math.min(save.due||1e9,save.run);save.fast=Math.min(save.fast||1e9,save.run)}save.run=null}keep();label()}
-function won(say){screen('You survived',[[S.won?'All 5 nights in '+clock(S.won)+'.':'All 5 nights. The lights are back on.'],[say||'804: you fixed the lights. i liked the dark.','q']],[...(save.due?[['Get my '+prize(save.due)+' points',claim]]:[]),['Play again',()=>begin(1)],...(save.due?[]:[['Night 5 again',()=>{save.run=null;save.at=1;begin(5)}]])])}
-let busy=false;async function claim(){if(busy||!window.gamePts)return;busy=true;const b=over.querySelector('.btn');b.textContent='Getting them...';let t='';try{const v=await window.gamePts(save.due);if(v&&v.got){t='+'+v.got+' points! Spend them in 804\'s shop.';save.due=0}else if(v&&v.err==='played'){t='You already got your points today. Come back tomorrow!';save.due=0}else if(v&&v.err==='bad'){t='That run didn\'t count.';save.due=0}else t=v&&v.err==='login'?'Log in, then tap the button again.':'That didn\'t work. Try again in a minute.'}catch(e){t='That didn\'t send. Check your internet and try again.'}busy=false;keep();won(t)}
+function won(say){screen('You survived',[[S.won?'All 5 nights in '+exact(S.won):'All 5 nights. The lights are back on.'],[say||'804: you fixed the lights. i liked the dark.','q']],[...(save.due?[['Get my '+prize(save.due)+' points',claim]]:[]),['Play again',()=>begin(1)],...(save.due?[]:[['Night 5 again',()=>{save.run=null;save.at=1;begin(5)}]])])}
+let busy=false;async function claim(){if(busy||!window.gamePts)return;busy=true;const b=over.querySelector('.btn');b.textContent='Getting them...';let t='';try{const v=await window.gamePts(save.due);if(v&&v.got){t='+'+v.got+' points! Spend them in 804\'s shop.';save.due=0}else if(v&&v.err==='played'){t='You already got your points today, but your best time still counts.';save.due=0}else if(v&&v.err==='bad'){t='That run didn\'t count.';save.due=0}else t=v&&v.err==='login'?'Log in, then tap the button again.':'That didn\'t work. Try again in a minute.'}catch(e){t='That didn\'t send. Check your internet and try again.'}busy=false;keep();won(t)}
 function home(){S.mode='idle';hn.textContent=hf.textContent=ht.textContent='';if(save.due){S.won=save.due;won('Your points are still waiting.');return}const n=save.at>1?save.at:1;screen('Lights Out',[['The power is out, and 804 is in here with you.'],[n>1&&save.run===null?'Go back to night 1 for a points run.':'Has creepy sounds and a jump scare.','q']],n>1?[['Start night '+n,()=>begin(n)],['Back to night 1',()=>begin(1)]]:[['Start night 1',()=>begin(1)]])}
 function pause(){if(S.mode!=='play')return;keep();S.mode='pause';quiet();screen('Paused',[['He waits too.','q']],[['Keep playing',()=>{audio();S.mode='play';over.hidden=true;level(drone,.5,.8);cv.focus({preventScroll:true});go()}]])}
 function step(dt){S.t+=dt;const n=hard(S.night),g=S.g;
