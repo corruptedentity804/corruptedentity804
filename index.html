@@ -146,9 +146,9 @@ body:has(#live:not([hidden])) #awake p{top:max(11vh,198px)}#live i{width:18px;he
 <section id="need" hidden><div class="in"><div><h2 id="nwho"></h2><p id="nwhat"></p></div><a class="btn" href="#join">Sign up to play</a></div></section>
 
 <section id="trailer" hidden><div class="in"><h2>Channel trailer</h2><div id="tsw" hidden><button type="button" data-v="wide">Full video</button><button type="button" data-v="tall">Short</button></div><div id="tbox"></div></div></section>
-<section id="news"><div class="in"><h2>News</h2><div id="giveaway"><div class="days"><div class="big" id="days">29</div><strong id="dlab">December 29, 2026</strong></div>
-<div><h2>250 subs giveaway, part 1</h2><div class="tix"><b>Emote</b><b>500 V-Bucks</b></div><p id="when">December 29 at 2 PM MST</p>
-<ol><li>Subscribe to the channel.</li><li>Join the subs-only chat on my live stream. The stream runs 1 to 3 PM MST.</li><li>If the wheel lands on you, say something in chat within 1 minute to claim your prize.</li></ol></div></div><div id="nwrap" hidden><h3 class="more">More news</h3><div id="nlist"></div><button type="button" class="btn alt" id="nmore" hidden></button></div></div></section>
+<section id="news"><div class="in"><h2>News</h2><div id="giveaway"><div class="days"><div class="big" id="days">33</div><strong id="dlab">more subs to go!</strong></div>
+<div><h2>Next giveaway: 300 subs</h2><div class="tix"><b>Battle Pass</b></div><p id="when">The 250 subs giveaway is done. Thanks to everyone who came!</p>
+<ol><li>Subscribe to the channel. Every new sub gets us closer.</li><li>Check back here. The day and time go up after we hit 300 subs.</li><li>Join the subs-only chat on that live stream for a chance to win.</li></ol></div></div><div id="nwrap" hidden><h3 class="more">More news</h3><div id="nlist"></div><button type="button" class="btn alt" id="nmore" hidden></button></div></div></section>
 
 <section id="chat"><div class="in"><h2>Chat</h2><p>New messages usually show up in a few seconds. Be nice.</p>
 <div class="two"><div><div id="pin" hidden></div><div id="log" role="log" aria-label="Chat messages" tabindex="0"><p>Loading the chat...</p></div></div>
@@ -186,7 +186,7 @@ body:has(#live:not([hidden])) #awake p{top:max(11vh,198px)}#live i{width:18px;he
 <script>
 {
 // ---- things to update ----
-const SUBS=262, HOURS=129, GIVEAWAY=[2026,12,29];
+const SUBS=267, HOURS=129;
 const GOALS=[[250,'Emote + 500 V-Bucks'],[300,'Battle Pass'],[500,'Skin'],[750,'2,400 V-Bucks'],[1000,'4,500 V-Bucks']];
 const VIDS=[
  ['tfzEL890_yU','shake','POV: You Tell AI To Make A Head Shake','NEW Short: I asked for a head shake. I got this. Should I fix it or leave it cursed? Tell me in the comments.'],
@@ -215,11 +215,9 @@ const RESET_BEFORE=0;
 const $=i=>document.getElementById(i),KEY='ce804-codes',root=document.documentElement.style;
 function mix(s){let a=0xdeadbeef^804,b=0x41c6ce57^804;for(const c of s){const k=c.charCodeAt(0);a=Math.imul(a^k,2654435761);b=Math.imul(b^k,1597334677)}
  a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return 4294967296*(2097151&b)+(a>>>0)}
-const n=new Date(),left=Math.round((new Date(GIVEAWAY[0],GIVEAWAY[1]-1,GIVEAWAY[2])-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);
-$('days').textContent=left>0?left:left===0?'NOW':'✓';
-$('dlab').textContent=left>1?'days until December 29':left===1?'day until December 29':left===0?'It\'s giveaway day!':'This giveaway is over';
-// giveaway is 2 PM MST = 21:00 UTC. Visitors in other time zones also see it in their own time
-const at=new Date(Date.UTC(2026,11,29,21));if(at.getTimezoneOffset()!==420)$('when').textContent+=` (${at.toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})} your time)`;
+// next giveaway: shows how many subs are left
+const left=Math.max(0,300-SUBS);$('days').textContent=left||'✓';$('dlab').textContent=left>1?'more subs to go!':left===1?'more sub to go!':'We hit 300 subs!';
+const at=new Date(Date.UTC(2026,11,29,21));
 // Home countdown: goes away when the stream ends at 3 PM MST
 const ctick=()=>{const ms=at-Date.now(),n=Math.max(0,Math.ceil(ms/1e3));$('count').hidden=ms<=-36e5;if(ms<=0){if(!$('cd').classList.contains('now')){$('cd').className='now';$('cd').setAttribute('aria-label','Now!');$('cd').replaceChildren(...[...'NOW!'].map(c=>{const b=document.createElement('span'),x=document.createElement('b');x.textContent=c;b.append(x);return b}))}$('chead').textContent='The giveaway is happening now!';$('csub').textContent='Join the live stream on my channel. Tap to see how to enter.';return}
  $('cd').replaceChildren(...[[n/86400|0,'days'],[(n/3600|0)%24,'hours'],[(n/60|0)%60,'min'],[n%60,'sec']].map(([v,t])=>{const b=document.createElement('span'),x=document.createElement('b');x.textContent=v;b.append(x,v===1?t.replace(/s$/,''):t);return b}))};
